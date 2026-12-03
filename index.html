@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Otherworld Journal</title>
+<style>
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  background: #1a1208;
+  color: #2c1f0e;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════════
+   OFFLINE BANNER
+═══════════════════════════════════════════════ */
+#offline-banner {
+  display: none;
+  background: #3a1a08;
+  border-bottom: 2px solid #8a4020;
+  color: #e0a070;
+  font-size: .84rem;
+  padding: .6rem 1.6rem;
+  text-align: center;
+}
+#offline-banner.show { display: block; }
+
+/* ═══════════════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════════════ */
+.screen { display: none; }
+.screen.active { display: block; }
+#auth-screen.active {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 2rem;
+  background: #1a1208;
+}
+
+/* ═══════════════════════════════════════════════
+   AUTH BOX  — forms live in a <template> and are
+   mounted/unmounted by JS; never in DOM otherwise
+═══════════════════════════════════════════════ */
+.auth-box {
+  background: #f5ede0;
+  border: 2px solid #c8a870;
+  border-radius: 10px;
+  padding: 2rem 2.4rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 8px 32px #0008;
+}
+.auth-box h1 { font-size: 1.6rem; color: #3a2010; margin-bottom: .25rem; }
+.auth-box .sub { font-size: .84rem; color: #7a5c38; margin-bottom: 1.4rem; }
+
+.auth-tabs { display: flex; gap: .4rem; margin-bottom: 1.2rem; }
+.auth-tab {
+  flex: 1; padding: .4rem; border-radius: 20px; font-size: .86rem;
+  border: 1px solid #c0a060; color: #7a5c38; background: none; cursor: pointer;
+  transition: all .15s;
+}
+.auth-tab.active { background: #3a2010; color: #f5ede0; border-color: #3a2010; }
+
+.form-row { margin-bottom: .9rem; }
+.form-row label { display: block; font-size: .8rem; color: #6a4c28; margin-bottom: .3rem; font-weight: 600; }
+.form-row input {
+  width: 100%;
+  background: #fff8ef;
+  border: 1px solid #c0a060;
+  border-radius: 6px;
+  color: #2c1f0e;
+  padding: .55rem .8rem;
+  font-size: .95rem;
+  outline: none;
+  transition: border-color .15s;
+}
+.form-row input:focus { border-color: #8a5c20; }
+.auth-error { font-size: .8rem; color: #c03030; min-height: 1.2em; margin-bottom: .5rem; }
+.btn-primary {
+  width: 100%; padding: .6rem; border-radius: 8px;
+  background: #3a2010; border: 2px solid #6a4020;
+  color: #f5ede0; font-size: .95rem;
+  cursor: pointer; transition: background .15s;
+}
+.btn-primary:hover { background: #5a3418; }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ═══════════════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════════════ */
+.top-bar {
+  display: flex; align-items: center; gap: .8rem;
+  padding: .7rem 1.8rem;
+  background: #120e06;
+  border-bottom: 2px solid #2e1e08;
+}
+.top-bar .logo { font-size: 1rem; color: #d4b896; font-weight: bold; flex: 1; letter-spacing: .04em; }
+.top-bar .user-info { font-size: .82rem; color: #7a6650; }
+.btn-sm {
+  padding: .3rem .9rem; border-radius: 20px; font-size: .82rem;
+  border: 1px solid #4a3828; color: #a08060; background: none;
+  cursor: pointer; transition: all .15s;
+}
+.btn-sm:hover { background: #2a1e10; color: #d4b896; }
+
+/* ═══════════════════════════════════════════════
+   BOOKCASE  — 3-level cabinet
+═══════════════════════════════════════════════ */
+#shelf-screen { background: #1a1208; min-height: 100vh; }
+.bookcase-wrap { padding: 1.6rem 2rem 3rem; }
+
+.bookcase {
+  position: relative;
+  background: linear-gradient(180deg, #4a3018 0%, #3a2410 100%);
+  border: 3px solid #6a4820;
+  border-radius: 6px;
+  padding: 0 1.4rem 0;
+  box-shadow:
+    inset 2px 0 6px #0005,
+    inset -2px 0 6px #0005,
+    0 8px 24px #0009;
+}
+.bookcase::before {
+  content: '';
+  position: absolute; top: 0; left: 0; bottom: 0;
+  width: 18px;
+  background: linear-gradient(90deg, #5a3818 0%, #3a2410 100%);
+  border-right: 2px solid #2a1808;
+  border-radius: 4px 0 0 4px;
+}
+.bookcase::after {
+  content: '';
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: 18px;
+  background: linear-gradient(270deg, #5a3818 0%, #3a2410 100%);
+  border-left: 2px solid #2a1808;
+  border-radius: 0 4px 4px 0;
+}
+.bookcase-back {
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent, transparent 60px,
+      rgba(0,0,0,.04) 60px, rgba(0,0,0,.04) 61px
+    ),
+    linear-gradient(180deg, #2e1e0c, #221408);
+  border-radius: 3px;
+  z-index: 0;
+}
+
+/* each shelf level */
+.shelf-row { position: relative; z-index: 1; }
+
+.shelf-plank {
+  position: relative;
+  padding: 1rem 1.4rem .5rem;
+  background: linear-gradient(180deg, #6a4820 0%, #3e2410 70%, #2e1808 100%);
+  border-top: 3px solid #8a6030;
+  box-shadow:
+    inset 0 2px 4px rgba(255,220,160,.15),
+    0 6px 0 #1e1006,
+    0 7px 0 #140c04,
+    0 8px 12px #0009;
+}
+.shelf-plank::after {
+  content: '';
+  display: block;
+  height: 10px;
+  margin: .5rem -1.4rem 0;
+  background: linear-gradient(180deg, #1e1006, #0e0802);
+  box-shadow: 0 4px 8px #0008;
+}
+
+.books-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .4rem;
+  min-height: 150px;
+}
+.shelf-empty-hint {
+  align-self: center;
+  font-size: .84rem;
+  color: #6a5030;
+  font-style: italic;
+  padding-left: .4rem;
+}
+
+/* ── book card ── */
+.book-card {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform .15s, filter .15s;
+  filter: drop-shadow(3px 3px 5px rgba(0,0,0,.55));
+}
+.book-card:hover { transform: translateY(-8px); filter: drop-shadow(3px 8px 10px rgba(0,0,0,.7)); }
+.book-spine-strip {
+  width: 18px;
+  min-height: 130px;
+  border-radius: 3px 0 0 3px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  box-shadow: inset -2px 0 4px #0005, inset 1px 0 2px rgba(255,255,255,.1);
+}
+.book-spine-strip .spine-title {
+  writing-mode: vertical-rl; text-orientation: mixed;
+  font-size: .58rem; color: rgba(255,255,255,.7);
+  letter-spacing: .06em; overflow: hidden; max-height: 100px; word-break: break-all;
+}
+.book-cover {
+  width: 90px; min-height: 130px; border-radius: 0 3px 3px 0;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: .5rem .5rem .4rem; position: relative; overflow: hidden;
+}
+.book-cover::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(90deg, rgba(0,0,0,.35), transparent);
+}
+.book-cover::after {
+  content: ''; position: absolute; right: -4px; top: 2px; bottom: 2px; width: 4px;
+  background: repeating-linear-gradient(180deg, #e8dcc8 0px, #e8dcc8 1px, #d4c8b0 1px, #d4c8b0 2px);
+  border-radius: 0 2px 2px 0;
+}
+.book-cover-title {
+  font-size: .78rem; font-weight: bold; color: rgba(255,255,255,.92);
+  text-shadow: 0 1px 4px #0008; word-break: break-word; line-height: 1.3;
+  position: relative; z-index: 1;
+}
+.book-cover-date { font-size: .6rem; color: rgba(255,255,255,.5); position: relative; z-index: 1; }
+.book-del {
+  position: absolute; top: -8px; right: -6px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #3a1010; border: 1px solid #884040;
+  color: #dd6666; font-size: .6rem;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .15s; z-index: 10; cursor: pointer;
+}
+.book-card:hover .book-del { opacity: 1; }
+.book-del:hover { background: #cc2222; color: #fff; }
+
+.new-book-slot {
+  display: flex; align-items: center; justify-content: center;
+  width: 108px; min-height: 130px;
+  border: 2px dashed #5a4028; border-radius: 3px;
+  color: #7a5c30; font-size: .78rem;
+  flex-direction: column; gap: .3rem; cursor: pointer; flex-shrink: 0;
+  transition: border-color .15s, color .15s, transform .15s;
+  background: rgba(255,255,255,.025);
+}
+.new-book-slot:hover { border-color: #c09050; color: #c09050; transform: translateY(-6px); }
+.new-book-slot .plus { font-size: 1.4rem; }
+
+.shelf-action-bar {
+  display: flex; align-items: center; gap: 1rem; padding: 1.2rem 0 0;
+}
+.btn-new-nb {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .5rem 1.4rem; border-radius: 20px; font-size: .88rem;
+  border: 1px solid #8a5820; color: #d4a060; background: #2a1808;
+  cursor: pointer; transition: all .15s;
+}
+.btn-new-nb:hover { background: #3a2410; border-color: #c08040; color: #e8c080; }
+
+/* ═══════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  display: none; align-items: center; justify-content: center;
+  z-index: 200;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: #f5ede0;
+  border: 2px solid #c8a870;
+  border-radius: 10px;
+  padding: 1.6rem 2rem;
+  width: 100%; max-width: 460px;
+  box-shadow: 0 12px 40px #0009;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-box h3 { font-size: 1rem; color: #3a2010; margin-bottom: .3rem; }
+.modal-sub { font-size: .8rem; color: #7a5c38; margin-bottom: 1rem; }
+.modal-box label {
+  display: block; font-size: .8rem; color: #6a4c28;
+  margin-bottom: .3rem; font-weight: 600;
+}
+.modal-box input[type=text] {
+  width: 100%; background: #fff8ef; border: 1px solid #c0a060;
+  border-radius: 6px; color: #2c1f0e;
+  padding: .55rem .8rem; font-size: .95rem; outline: none; margin-bottom: .9rem;
+}
+.modal-box textarea {
+  width: 100%; background: #fff8ef; border: 1px solid #c0a060;
+  border-radius: 6px; color: #2c1f0e;
+  padding: .55rem .8rem; font-size: .88rem; outline: none;
+  resize: vertical; min-height: 80px; margin-bottom: .9rem;
+  font-family: inherit; line-height: 1.5;
+}
+.modal-box input:focus, .modal-box textarea:focus { border-color: #8a5c20; }
+.modal-error { font-size: .8rem; color: #c03030; min-height: 1.2em; margin-bottom: .6rem; }
+.modal-row { display: flex; gap: .6rem; justify-content: flex-end; margin-top: .6rem; }
+.btn-cancel {
+  padding: .4rem 1rem; border-radius: 20px; font-size: .85rem;
+  border: 1px solid #c0a060; color: #7a5c38; background: none; cursor: pointer;
+}
+.btn-cancel:hover { background: #ede0cc; }
+.btn-confirm {
+  padding: .4rem 1rem; border-radius: 20px; font-size: .85rem;
+  border: 1px solid #8a5820; color: #f5ede0; background: #3a2010; cursor: pointer;
+}
+.btn-confirm:hover { background: #5a3418; }
+
+/* import drop zone */
+.import-zone {
+  border: 2px dashed #c0a060; border-radius: 8px; padding: 1rem;
+  text-align: center; color: #8a6840; font-size: .84rem;
+  margin-bottom: .9rem; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.import-zone:hover, .import-zone.drag-over { border-color: #8a5820; background: #fff0d8; }
+.import-zone input[type=file] { display: none; }
+.import-file-list { margin-bottom: .9rem; }
+.import-file-row {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .78rem; color: #5a3c18; padding: .2rem 0;
+}
+.import-file-row .fi-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-file-row .fi-size { color: #9a7c50; white-space: nowrap; }
+.import-file-row .fi-rm {
+  background: none; border: none; color: #c06040; cursor: pointer; font-size: .9rem; padding: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   NOTEBOOK SCREEN — open two-page journal
+═══════════════════════════════════════════════ */
+#notebook-screen {
+  display: none; min-height: 100vh; background: #2a1e0c;
+}
+#notebook-screen.active { display: flex; flex-direction: column; }
+
+.nb-topbar {
+  display: flex; align-items: center; gap: .8rem;
+  padding: .6rem 1.4rem;
+  background: #1a1208; border-bottom: 2px solid #3a2410; flex-shrink: 0;
+}
+.btn-back {
+  padding: .3rem .9rem; border-radius: 20px; font-size: .82rem;
+  border: 1px solid #5a3818; color: #c09050; background: none; cursor: pointer;
+}
+.btn-back:hover { background: #2a1808; }
+#nb-title-input {
+  flex: 1; min-width: 120px; font-size: 1.1rem; background: none; border: none;
+  border-bottom: 2px solid #4a3018; color: #e8dcc8;
+  padding-bottom: .15rem; outline: none;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+#nb-title-input:focus { border-bottom-color: #c09050; }
+.nb-sync { font-size: .72rem; color: #5a3818; white-space: nowrap; }
+
+/* journal + sidebar layout */
+.nb-body { flex: 1; display: flex; overflow: hidden; position: relative; }
+
+/* open two-page journal */
+.journal-area { flex: 1; overflow-y: auto; padding: 1.4rem 1rem; background: #2a1e0c; }
+
+.journal-spread {
+  display: flex;
+  margin: 0 auto;
+  max-width: 980px;
+  background: #f8f0e0;
+  border-radius: 2px 6px 6px 2px;
+  box-shadow:
+    0 2px 0 #c8b890, 0 4px 0 #b8a880,
+    -4px 0 16px #0007, 4px 0 16px #0007,
+    0 8px 28px #0009;
+  min-height: 640px;
+  position: relative;
+}
+
+/* left page */
+.journal-left {
+  flex: 0 0 220px;
+  border-right: none;
+  display: flex; flex-direction: column;
+  background: #f2eada;
+  border-radius: 2px 0 0 2px;
+  position: relative;
+  overflow: hidden;
+}
+/* left page ruling */
+.journal-left::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg, transparent 0px, transparent 27px,
+    rgba(180,160,120,.18) 27px, rgba(180,160,120,.18) 28px
+  );
+}
+
+/* central gutter / binding */
+.journal-gutter {
+  flex: 0 0 32px;
+  background: linear-gradient(90deg,
+    #c0aa80 0%, #ddd0b0 20%, #f0e8d8 45%,
+    #f0e8d8 55%, #ddd0b0 80%, #c0aa80 100%);
+  border-left: 1px solid #b0a070;
+  border-right: 1px solid #b0a070;
+  position: relative;
+  flex-shrink: 0;
+}
+.journal-gutter::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    180deg, transparent 0px, transparent 28px,
+    rgba(0,0,0,.1) 28px, rgba(0,0,0,.1) 32px
+  );
+}
+
+/* right page */
+.journal-right {
+  flex: 1;
+  display: flex; flex-direction: column;
+  background: #f8f0e0;
+  border-radius: 0 6px 6px 0;
+  position: relative; overflow: hidden; min-width: 0;
+}
+.journal-right::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg, transparent 0px, transparent 27px,
+    rgba(180,160,120,.18) 27px, rgba(180,160,120,.18) 28px
+  );
+}
+
+/* left nav panel */
+.left-nav {
+  padding: 1rem .8rem; position: relative; z-index: 1;
+  display: flex; flex-direction: column; gap: .5rem;
+}
+.left-nav-title {
+  font-family: Georgia, serif; font-size: .72rem; font-style: italic;
+  color: #8a6840; text-transform: uppercase; letter-spacing: .08em;
+  margin-bottom: .2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid rgba(180,160,120,.4);
+}
+.nav-btn {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .38rem .6rem; border-radius: 5px; font-size: .82rem;
+  border: none; background: none; color: #5a3c18;
+  cursor: pointer; text-align: left; width: 100%;
+  font-family: Georgia, serif; transition: background .12s;
+}
+.nav-btn:hover { background: rgba(180,140,80,.18); }
+.nav-btn.active {
+  background: rgba(180,140,80,.28); color: #2c1808; font-weight: bold;
+}
+.nav-btn .nav-icon { font-size: .9rem; flex-shrink: 0; }
+
+.left-summary {
+  padding: .8rem; border-top: 1px solid rgba(180,160,120,.35);
+  position: relative; z-index: 1; flex: 1; overflow: hidden;
+}
+.summary-label {
+  font-size: .68rem; color: #9a7c50; text-transform: uppercase;
+  letter-spacing: .07em; margin-bottom: .4rem; font-family: Georgia, serif; font-style: italic;
+}
+.summary-text {
+  font-size: .76rem; color: #5a3c18; line-height: 1.55;
+  font-family: Georgia, serif; font-style: italic;
+  overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 7; -webkit-box-orient: vertical;
+}
+.summary-chars {
+  margin-top: .6rem;
+  display: flex; flex-direction: column; gap: .2rem;
+}
+.summary-char-row {
+  font-size: .72rem; color: #6a4828; font-family: Georgia, serif;
+  display: flex; align-items: center; gap: .3rem;
+}
+.summary-char-row::before { content: '·'; color: #b09060; }
+
+/* right content area */
+.right-content {
+  flex: 1; display: flex; flex-direction: column; position: relative; z-index: 1; min-width: 0;
+}
+.page-tabs {
+  display: flex; gap: 0; border-bottom: 2px solid #d4c8a0;
+  flex-shrink: 0; background: #f0e8d4;
+  border-radius: 0 6px 0 0; overflow-x: auto;
+}
+.page-tab {
+  padding: .5rem .9rem; font-size: .8rem; color: #7a5c38;
+  background: none; border: none; border-right: 1px solid #d4c8a0;
+  cursor: pointer; font-family: Georgia, serif; letter-spacing: .02em;
+  transition: background .12s, color .12s; white-space: nowrap;
+}
+.page-tab:first-child { border-radius: 0 6px 0 0; }
+.page-tab.active {
+  background: #f8f0e0; color: #3a2010; font-weight: bold;
+  border-bottom: 2px solid #f8f0e0; margin-bottom: -2px;
+}
+.page-tab:hover:not(.active) { background: #ede0c8; }
+
+.page-content { flex: 1; padding: 1.2rem 1.6rem; overflow-y: auto; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* writing fields */
+.field-label {
+  font-family: Georgia, serif; font-size: .78rem; color: #8a6840;
+  margin: .6rem 0 .3rem; display: block; font-style: italic;
+}
+textarea.journal-field {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid rgba(180,160,120,.4); color: #2c1f0e;
+  padding: .4rem 0; font-family: Georgia, 'Times New Roman', serif;
+  font-size: .95rem; resize: none; outline: none;
+  line-height: 28px; min-height: 196px; caret-color: #5a3818;
+}
+textarea.journal-field.tall { min-height: 440px; }
+textarea.journal-field::placeholder { color: rgba(100,70,30,.35); }
+
+/* character blocks */
+.char-block {
+  background: rgba(255,245,225,.6); border: 1px solid #d4c090;
+  border-radius: 6px; padding: .8rem 1rem; margin-bottom: .9rem;
+}
+.char-top { display: flex; gap: .8rem; align-items: flex-start; margin-bottom: .6rem; }
+.portrait-area {
+  width: 70px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: .3rem;
+}
+.portrait-img {
+  width: 70px; height: 70px; border-radius: 4px; object-fit: cover;
+  border: 1px solid #c8a870; display: none;
+}
+.portrait-img.loaded { display: block; }
+.portrait-placeholder {
+  width: 70px; height: 70px; border-radius: 4px; border: 2px dashed #c0a060;
+  display: flex; align-items: center; justify-content: center;
+  color: #b09060; font-size: 1.4rem; background: rgba(240,220,180,.3);
+}
+.portrait-btn {
+  font-size: .68rem; padding: .18rem .5rem; border-radius: 10px;
+  border: 1px solid #c0a060; color: #7a5c38; background: none;
+  cursor: pointer; white-space: nowrap; width: 70px; text-align: center;
+}
+.portrait-btn:hover { background: #f0e0c0; }
+.portrait-file-input { display: none; }
+.char-fields { flex: 1; min-width: 0; }
+input.char-name {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid #d4c090; color: #2c1f0e;
+  padding: .2rem 0; font-size: .95rem;
+  font-family: Georgia, serif; outline: none; margin-bottom: .5rem;
+}
+input.char-name:focus { border-bottom-color: #8a5820; }
+.btn-sm-action {
+  padding: .22rem .7rem; border-radius: 12px; font-size: .74rem;
+  border: 1px solid #c0a060; color: #6a4c28; background: rgba(240,220,180,.4);
+  cursor: pointer; transition: background .12s;
+}
+.btn-sm-action:hover { background: #f0ddb8; }
+.btn-del-item {
+  padding: .24rem .7rem; border-radius: 12px; font-size: .74rem;
+  border: 1px solid #d09080; color: #a06040; background: none; cursor: pointer;
+}
+.btn-del-item:hover { border-color: #c03030; color: #c03030; }
+.btn-add-item {
+  padding: .38rem 1rem; border-radius: 20px; font-size: .82rem;
+  border: 1px solid #c0a060; color: #3a2010; background: #e8d4a8;
+  cursor: pointer; transition: background .12s; font-family: Georgia, serif;
+}
+.btn-add-item:hover { background: #d4c090; }
+
+/* generate prompt row */
+.gen-row { display: flex; gap: .4rem; margin-top: .5rem; align-items: center; }
+.gen-row input {
+  flex: 1; background: rgba(255,250,235,.8); border: 1px solid #d4c090;
+  border-radius: 6px; padding: .35rem .6rem; font-size: .8rem; color: #2c1f0e; outline: none;
+}
+.gen-row input:focus { border-color: #8a5820; }
+
+/* world blocks */
+.world-block {
+  background: rgba(235,250,240,.5); border: 1px solid #a8c8a0;
+  border-radius: 6px; padding: .8rem 1rem; margin-bottom: .9rem;
+}
+input.world-name {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid #a8c8a0; color: #2c1f0e;
+  padding: .2rem 0; font-size: .95rem;
+  font-family: Georgia, serif; outline: none; margin-bottom: .5rem;
+}
+input.world-name:focus { border-bottom-color: #507840; }
+.origin-tag { font-size: .72rem; color: #507840; margin-bottom: .3rem; display: block; font-style: italic; }
+
+/* imports list */
+.import-list { margin-bottom: .8rem; }
+.import-row {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .35rem .6rem; border-radius: 5px;
+  background: rgba(255,250,235,.6); border: 1px solid #d4c090;
+  margin-bottom: .3rem; font-size: .8rem; color: #3a2810;
+}
+.import-row .ir-icon { font-size: .9rem; }
+.import-row .ir-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-row .ir-char { font-size: .7rem; color: #9a7050; white-space: nowrap; padding: 0 .2rem; }
+.import-row .ir-size { color: #8a6840; white-space: nowrap; }
+.import-row .ir-dl {
+  color: #5a4030; text-decoration: none; font-size: .75rem;
+  border: 1px solid #c0a060; border-radius: 10px; padding: .1rem .5rem;
+}
+.import-row .ir-dl:hover { background: #f0e0c0; }
+.import-row .ir-rm { background: none; border: none; color: #c06040; cursor: pointer; font-size: .85rem; }
+
+/* ═══════════════════════════════════════════════
+   AI SIDEBAR
+═══════════════════════════════════════════════ */
+.ai-sidebar {
+  width: 290px; flex-shrink: 0; background: #1a1208;
+  border-left: 2px solid #3a2410;
+  display: flex; flex-direction: column; transition: width .2s; overflow: hidden;
+}
+.ai-sidebar.collapsed { width: 36px; }
+.ai-sidebar-header {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .6rem .8rem; background: #120e06; border-bottom: 1px solid #2a1808;
+  flex-shrink: 0; cursor: pointer; user-select: none;
+}
+.ai-sidebar-header .ai-title { font-size: .82rem; color: #c09050; font-weight: bold; white-space: nowrap; overflow: hidden; flex: 1; }
+.ai-sidebar-header .ai-toggle { font-size: .75rem; color: #7a5c38; flex-shrink: 0; }
+.ai-status-pill {
+  display: inline-flex; align-items: center; gap: .3rem;
+  font-size: .72rem; padding: .15rem .6rem; border-radius: 20px;
+  background: #1e1a0c; color: #6a5030; margin: .4rem .8rem;
+  flex-shrink: 0; white-space: nowrap;
+}
+.ai-status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #3a3010; }
+.ai-status-pill.ready { color: #709050; }
+.ai-status-pill.ready .dot { background: #709050; }
+.ai-context-info {
+  font-size: .72rem; color: #5a4428; padding: .3rem .8rem .5rem;
+  border-bottom: 1px solid #2a1808; flex-shrink: 0; line-height: 1.5;
+}
+.ai-messages {
+  flex: 1; overflow-y: auto; padding: .6rem .8rem;
+  display: flex; flex-direction: column; gap: .6rem;
+}
+.ai-msg { font-size: .82rem; line-height: 1.5; border-radius: 6px; padding: .5rem .7rem; }
+.ai-msg.user { background: #2e2010; color: #d4b896; align-self: flex-end; max-width: 90%; }
+.ai-msg.assistant { background: #221808; color: #c8a870; border: 1px solid #3a2810; align-self: flex-start; max-width: 95%; }
+.ai-msg.suggestion-label { font-size: .68rem; color: #6a5030; font-style: italic; background: none; border: none; padding: 0; }
+.ai-msg.error { background: #2a1010; color: #e08060; border: 1px solid #5a2010; }
+.ai-input-area { padding: .6rem .8rem; border-top: 1px solid #2a1808; flex-shrink: 0; }
+.ai-input-row { display: flex; gap: .4rem; }
+#ai-input {
+  flex: 1; background: #1e1808; border: 1px solid #3a2810;
+  border-radius: 6px; color: #d4b896; padding: .4rem .6rem; font-size: .82rem; outline: none;
+  font-family: inherit; resize: none;
+}
+#ai-input:focus { border-color: #7a5828; }
+#ai-input:disabled { color: #4a3818; cursor: not-allowed; }
+#ai-send {
+  padding: .4rem .7rem; border-radius: 6px; font-size: .78rem;
+  border: 1px solid #7a5828; color: #c09050; background: #2a1808; cursor: pointer; white-space: nowrap;
+}
+#ai-send:disabled { opacity: .35; cursor: not-allowed; }
+#ai-send:hover:not(:disabled) { background: #3a2410; }
+.ai-collapsed-label {
+  display: none; writing-mode: vertical-rl; font-size: .72rem; color: #7a5c38;
+  padding: .8rem .3rem; letter-spacing: .06em;
+}
+.ai-sidebar.collapsed .ai-collapsed-label { display: block; }
+.ai-sidebar.collapsed .ai-sidebar-inner { display: none; }
+
+/* ═══════════════════════════════════════════════
+   PORTRAIT PREVIEW MODAL  (shared for upload & generate)
+═══════════════════════════════════════════════ */
+#portrait-preview-modal .modal-box { max-width: 360px; }
+#portrait-preview-img {
+  width: 100%; border-radius: 6px; border: 1px solid #c8a870;
+  margin-bottom: .8rem; display: none;
+}
+#portrait-preview-status { font-size: .8rem; color: #c03030; min-height: 1.2em; margin-bottom: .4rem; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — mobile stacks pages vertically
+═══════════════════════════════════════════════ */
+@media (max-width: 700px) {
+  .nb-topbar { flex-wrap: wrap; padding: .6rem .8rem; gap: .6rem; }
+  #nb-title-input { flex: 1 1 180px; min-width: 0; }
+  .nb-sync { white-space: normal; overflow-wrap: anywhere; }
+  .journal-area, .journal-spread, .ai-sidebar { min-width: 0; max-width: 100%; }
+  .page-tabs { flex-wrap: wrap; }
+  .journal-spread { flex-direction: column; border-radius: 4px; }
+  .journal-left { flex: none; border-right: none; border-bottom: 2px solid #d4c8a0; border-radius: 4px 4px 0 0; }
+  .journal-gutter { display: none; }
+  .journal-right { border-radius: 0 0 4px 4px; }
+  .ai-sidebar { width: 100%; border-left: none; border-top: 2px solid #3a2410; }
+  .ai-sidebar.collapsed { width: 100%; height: 36px; }
+  .nb-body { flex-direction: column; }
+}
+
+/* ═══════════════════════════════════════════════
+   WORLDLINE SWITCHER
+═══════════════════════════════════════════════ */
+.wl-switcher {
+  position: relative;
+  flex-shrink: 0;
+}
+.wl-current-btn {
+  display: inline-flex; align-items: center; gap: .3rem;
+  background: #2a1a08; border: 1px solid #5a3a18; border-radius: 5px;
+  color: #d4b880; font-size: .82rem; padding: .3rem .6rem;
+  cursor: pointer; white-space: nowrap; max-width: 180px;
+}
+.wl-current-btn:hover { background: #3a2810; }
+#wl-current-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
+.wl-chevron { font-size: .7rem; opacity: .7; }
+.wl-menu {
+  position: absolute; top: 100%; left: 0; z-index: 100;
+  background: #2a1a08; border: 1px solid #5a3a18; border-radius: 7px;
+  box-shadow: 0 6px 24px #0008; min-width: 200px; padding: .4rem 0;
+}
+#wl-menu-list { max-height: 200px; overflow-y: auto; }
+.wl-menu-item {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .5rem 1rem; color: #d4b880; font-size: .84rem; cursor: pointer;
+  transition: background .1s;
+}
+.wl-menu-item:hover { background: #3a2810; }
+.wl-menu-item.active { font-weight: 600; color: #f0d090; }
+.wl-menu-item .wl-badge {
+  font-size: .68rem; background: #5a3a18; color: #c09050;
+  border-radius: 3px; padding: .1rem .35rem;
+}
+.wl-menu-actions {
+  border-top: 1px solid #3a2810; padding: .4rem .6rem 0;
+  display: flex; flex-direction: column; gap: .3rem;
+}
+.wl-menu-actions button {
+  background: none; border: 1px solid #5a3a18; border-radius: 5px;
+  color: #c09050; font-size: .78rem; padding: .35rem .6rem; cursor: pointer; text-align: left;
+}
+.wl-menu-actions button:hover { background: #3a2810; }
+.wl-delete-btn {
+  background: none; border: none; color: #8a4030; font-size: .72rem;
+  cursor: pointer; padding: .1rem .3rem; margin-left: auto; opacity: .7;
+}
+.wl-delete-btn:hover { opacity: 1; }
+
+/* ═══════════════════════════════════════════════
+   IF CREATION MODAL
+═══════════════════════════════════════════════ */
+.if-modal-overlay {
+  position: fixed; inset: 0; background: #0009; z-index: 500;
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.if-modal-overlay[hidden] { display: none; }
+.if-modal {
+  background: #f5ede0; border: 2px solid #c8a870; border-radius: 10px;
+  padding: 1.6rem 2rem; max-width: 540px; width: 100%;
+  max-height: 85vh; overflow-y: auto;
+}
+.if-modal-heading { font-family: Georgia, serif; font-size: 1.3rem; color: #3a2010; margin-bottom: .4rem; }
+.if-modal-source { font-size: .84rem; color: #7a5c38; margin-bottom: 1rem; }
+.if-modal-section { margin-bottom: 1rem; }
+.if-modal-label { font-size: .82rem; font-weight: 600; color: #5a3c20; margin-bottom: .35rem; }
+.if-modal-input {
+  width: 100%; padding: .5rem .7rem; border: 1px solid #c0a060;
+  border-radius: 6px; background: #fff8ef; color: #2c1f0e; font: inherit;
+}
+.if-modal-checklist { display: flex; flex-direction: column; gap: .3rem; max-height: 160px; overflow-y: auto; }
+.if-modal-checklist label {
+  display: flex; align-items: flex-start; gap: .5rem;
+  font-size: .84rem; color: #3a2010; padding: .25rem .3rem;
+  border-radius: 4px; cursor: pointer;
+}
+.if-modal-checklist label:hover { background: #f0e4cc; }
+.if-modal-checklist input[type=checkbox] { margin-top: .15rem; accent-color: #9b6030; }
+.if-modal-redevelop {
+  font-size: .82rem; color: #7a5c38; background: #f0e4cc;
+  border-radius: 5px; padding: .5rem .7rem; margin-bottom: .8rem;
+}
+.if-modal-snapshot-note {
+  font-size: .78rem; color: #9a7850; border-top: 1px solid #d8c0a0;
+  padding-top: .6rem; margin-bottom: .8rem;
+}
+.if-modal-error {
+  background: #f5ddd4; border: 1px solid #c08070; border-radius: 5px;
+  color: #7a2810; font-size: .84rem; padding: .5rem .7rem; margin-bottom: .8rem;
+}
+.if-modal-error[hidden] { display: none; }
+.if-modal-actions { display: flex; gap: .6rem; }
+.if-modal-keep { display: flex; gap: .5rem; align-items: flex-start; font-size: .82rem; color: #3a2010; margin-bottom: .8rem; }
+.if-modal-keep input { margin-top: .15rem; accent-color: #9b6030; }
+@media (max-width: 700px) {
+  /* The worldline menu opens under the whole top bar, inside the viewport. */
+  .nb-topbar { position: relative; }
+  .wl-switcher { position: static; }
+  .wl-menu { left: .8rem; right: .8rem; min-width: 0; }
+  .if-modal { padding: 1.1rem 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ OFFLINE BANNER ══ -->
+<div id="offline-banner" role="alert">
+  ⚠ Server not detected. Run <strong>python server.py</strong> then open
+  <strong>http://127.0.0.1:5000</strong>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     AUTH SCREEN
+     Auth forms are stored in <template> elements and
+     mounted into #auth-form-mount only while this screen
+     is active. They are removed from the DOM on success.
+══════════════════════════════════════════════ -->
+<div id="auth-screen" class="screen" role="main" aria-label="Sign in">
+  <div class="auth-box">
+    <h1>📖 Otherworld Journal</h1>
+    <p class="sub">Sign in to reach your bookshelf</p>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" id="tab-login-btn"
+              role="tab" aria-selected="true"
+              onclick="showAuthTab('login')">Sign In</button>
+      <button type="button" class="auth-tab" id="tab-reg-btn"
+              role="tab" aria-selected="false"
+              onclick="showAuthTab('register')">Register</button>
+    </div>
+
+    <!-- Forms are injected here by mountAuthForms() -->
+    <div id="auth-form-mount"></div>
+  </div>
+</div>
+
+<!-- Auth form templates — never rendered until mounted -->
+<template id="tpl-login-form">
+  <form id="form-login" autocomplete="on" onsubmit="doLogin(event)" novalidate>
+    <div class="form-row">
+      <label for="login-username">Username</label>
+      <input id="login-username" name="username" type="text"
+             autocomplete="username" required aria-required="true" />
+    </div>
+    <div class="form-row">
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password"
+             autocomplete="current-password" required aria-required="true" />
+    </div>
+    <div class="auth-error" id="login-error" role="alert" aria-live="polite"></div>
+    <button type="submit" class="btn-primary" id="login-btn">Sign In</button>
+  </form>
+</template>
+
+<template id="tpl-register-form">
+  <form id="form-register" autocomplete="on" onsubmit="doRegister(event)" novalidate>
+    <div class="form-row">
+      <label for="reg-username">Username (2–32 characters)</label>
+      <input id="reg-username" name="username" type="text"
+             autocomplete="username" required aria-required="true" />
+    </div>
+    <div class="form-row">
+      <label for="reg-password">Password (at least 6 characters)</label>
+      <input id="reg-password" name="password" type="password"
+             autocomplete="new-password" required aria-required="true" />
+    </div>
+    <div class="auth-error" id="reg-error" role="alert" aria-live="polite"></div>
+    <button type="submit" class="btn-primary" id="reg-btn">Create Account</button>
+  </form>
+</template>
+
+<!-- ══════════════════════════════════════════════
+     SHELF SCREEN  — 3-level bookcase
+══════════════════════════════════════════════ -->
+<div id="shelf-screen" class="screen">
+  <div class="top-bar">
+    <span class="logo">📖 Otherworld Journal</span>
+    <span class="user-info" id="user-label" aria-live="polite"></span>
+    <button type="button" class="btn-sm" onclick="doLogout()">Sign Out</button>
+  </div>
+  <div class="bookcase-wrap">
+    <div class="bookcase" role="region" aria-label="Bookshelf">
+      <div class="bookcase-back" aria-hidden="true"></div>
+      <!-- Three shelf levels; books distributed by JS -->
+      <div class="shelf-row" id="shelf-row-0">
+        <div class="shelf-plank">
+          <div class="books-row" id="books-row-0" role="list" aria-label="Shelf row 1"></div>
+        </div>
+      </div>
+      <div class="shelf-row" id="shelf-row-1">
+        <div class="shelf-plank">
+          <div class="books-row" id="books-row-1" role="list" aria-label="Shelf row 2"></div>
+        </div>
+      </div>
+      <div class="shelf-row" id="shelf-row-2">
+        <div class="shelf-plank">
+          <div class="books-row" id="books-row-2" role="list" aria-label="Shelf row 3"></div>
+        </div>
+      </div>
+    </div>
+    <div class="shelf-action-bar">
+      <button type="button" class="btn-new-nb" onclick="openNewNbModal()">
+        ＋ New Notebook
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     NEW NOTEBOOK MODAL
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="new-nb-modal" role="dialog"
+     aria-modal="true" aria-labelledby="new-nb-heading">
+  <div class="modal-box">
+    <h3 id="new-nb-heading">New Notebook</h3>
+    <p class="modal-sub">Starts with an empty Origin World. You can import files now or later.</p>
+    <label for="new-nb-title">Title</label>
+    <input id="new-nb-title" type="text" placeholder="Give this notebook a name…"
+           maxlength="200" autocomplete="off" />
+    <div class="modal-error" id="new-nb-error" role="alert"></div>
+    <label>Import files <span style="font-weight:400;color:#9a7c50">(optional — .txt .md .png .jpg .webp)</span></label>
+    <div class="import-zone" id="new-nb-import-zone"
+         onclick="document.getElementById('new-nb-files').click()"
+         ondragover="importDragOver(event,'new-nb-import-zone')"
+         ondragleave="importDragLeave('new-nb-import-zone')"
+         ondrop="importDrop(event,'new-nb-import-zone','new-nb-files-list',null)">
+      <input type="file" id="new-nb-files" multiple
+             accept=".txt,.md,.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+             onchange="importFilesChosen(this,'new-nb-files-list',null)" />
+      Click or drag files here (up to 20, max 20 MB each)
+    </div>
+    <div class="import-file-list" id="new-nb-files-list"></div>
+    <div class="modal-row">
+      <button type="button" class="btn-cancel" onclick="closeNewNbModal()">Cancel</button>
+      <button type="button" class="btn-confirm" onclick="confirmNewNb()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     NEW CHARACTER MODAL
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="new-char-modal" role="dialog"
+     aria-modal="true" aria-labelledby="new-char-heading">
+  <div class="modal-box">
+    <h3 id="new-char-heading">New Character</h3>
+    <p class="modal-sub">Add name and optional notes. Files and artwork are attached to this character.</p>
+    <label for="new-char-name">Name</label>
+    <input id="new-char-name" type="text" placeholder="Character name…" maxlength="200" autocomplete="off" />
+    <label for="new-char-desc">Notes <span style="font-weight:400;color:#9a7c50">(optional)</span></label>
+    <textarea id="new-char-desc" placeholder="Background, traits, relationships…"></textarea>
+    <div class="modal-error" id="new-char-error" role="alert"></div>
+
+    <label>Draft files <span style="font-weight:400;color:#9a7c50">(optional — .txt or .md)</span></label>
+    <div class="import-zone" id="new-char-draft-zone"
+         onclick="document.getElementById('new-char-draft-files').click()"
+         ondragover="importDragOver(event,'new-char-draft-zone')"
+         ondragleave="importDragLeave('new-char-draft-zone')"
+         ondrop="importDrop(event,'new-char-draft-zone','new-char-draft-list',null)">
+      <input type="file" id="new-char-draft-files" multiple
+             accept=".txt,.md" onchange="importFilesChosen(this,'new-char-draft-list',null)" />
+      Click or drag .txt / .md files
+    </div>
+    <div class="import-file-list" id="new-char-draft-list"></div>
+
+    <label>Artwork <span style="font-weight:400;color:#9a7c50">(optional — .png .jpg .webp; first image becomes portrait candidate)</span></label>
+    <div class="import-zone" id="new-char-art-zone"
+         onclick="document.getElementById('new-char-art-files').click()"
+         ondragover="importDragOver(event,'new-char-art-zone')"
+         ondragleave="importDragLeave('new-char-art-zone')"
+         ondrop="importDrop(event,'new-char-art-zone','new-char-art-list',null)">
+      <input type="file" id="new-char-art-files" multiple
+             accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+             onchange="importFilesChosen(this,'new-char-art-list',null)" />
+      Click or drag image files
+    </div>
+    <div class="import-file-list" id="new-char-art-list"></div>
+
+    <div class="modal-row">
+      <button type="button" class="btn-cancel" onclick="closeNewCharModal()">Cancel</button>
+      <button type="button" class="btn-confirm" id="new-char-confirm" onclick="confirmNewChar()">Add Character</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     NOTEBOOK SCREEN — open two-page journal
+══════════════════════════════════════════════ -->
+<div id="notebook-screen" class="screen" role="main">
+  <div class="nb-topbar">
+    <button type="button" class="btn-back" onclick="goShelf()">← Shelf</button>
+    <input id="nb-title-input" type="text" placeholder="Notebook title…"
+           maxlength="200" autocomplete="off" aria-label="Notebook title" />
+    <div class="wl-switcher" id="wl-switcher">
+      <button type="button" class="wl-current-btn" id="wl-current-btn"
+              onclick="toggleWlMenu()" aria-haspopup="listbox" aria-expanded="false"
+              title="Switch worldline">
+        <span id="wl-current-name">Origin World</span>
+        <span class="wl-chevron">▾</span>
+      </button>
+      <div class="wl-menu" id="wl-menu" role="listbox" hidden>
+        <div id="wl-menu-list"></div>
+        <div class="wl-menu-actions">
+          <button type="button" onclick="startCreateIF('switch_world')">＋ Switch World</button>
+          <button type="button" onclick="startCreateIF('change_decision')">＋ Change a Decision</button>
+        </div>
+      </div>
+    </div>
+    <span class="nb-sync" id="nb-sync-hint" aria-live="polite"></span>
+    <button type="button" class="btn-sm" onclick="flushSave()">Save</button>
+  </div>
+
+  <div class="nb-body">
+    <div class="journal-area" role="region" aria-label="Journal">
+      <div class="journal-spread">
+
+        <!-- LEFT PAGE: navigation + summary -->
+        <div class="journal-left" aria-label="Contents">
+          <div class="left-nav">
+            <div class="left-nav-title">Contents</div>
+            <button type="button" class="nav-btn active" data-panel="synopsis">
+              <span class="nav-icon">📝</span> Synopsis
+            </button>
+            <button type="button" class="nav-btn" data-panel="chars">
+              <span class="nav-icon">👤</span> Characters
+            </button>
+            <button type="button" class="nav-btn" data-panel="worlds">
+              <span class="nav-icon">🌍</span> Worlds
+            </button>
+            <button type="button" class="nav-btn" data-panel="body">
+              <span class="nav-icon">📖</span> Story
+            </button>
+            <button type="button" class="nav-btn" data-panel="files">
+              <span class="nav-icon">📎</span> Files
+            </button>
+          </div>
+          <div class="left-summary">
+            <div class="summary-label">At a glance</div>
+            <div class="summary-text" id="left-summary-text">—</div>
+            <div class="summary-chars" id="left-summary-chars"></div>
+          </div>
+        </div>
+
+        <!-- CENTRAL GUTTER -->
+        <div class="journal-gutter" aria-hidden="true"></div>
+
+        <!-- RIGHT PAGE: tab content -->
+        <div class="journal-right">
+          <div class="right-content">
+            <div class="page-tabs" role="tablist" id="page-tabs-bar">
+              <button type="button" class="page-tab active" data-panel="synopsis"
+                      role="tab" aria-selected="true">Synopsis</button>
+              <button type="button" class="page-tab" data-panel="chars"
+                      role="tab" aria-selected="false">Characters</button>
+              <button type="button" class="page-tab" data-panel="worlds"
+                      role="tab" aria-selected="false">Worlds</button>
+              <button type="button" class="page-tab" data-panel="body"
+                      role="tab" aria-selected="false">Story</button>
+              <button type="button" class="page-tab" data-panel="files"
+                      role="tab" aria-selected="false">Files</button>
+            </div>
+
+            <div class="page-content">
+
+              <!-- Synopsis -->
+              <div class="panel active" id="panel-synopsis" role="tabpanel">
+                <span class="field-label">Story synopsis</span>
+                <textarea class="journal-field" id="synopsis-text"
+                          placeholder="Outline the core arc of your story…"
+                          aria-label="Synopsis"></textarea>
+              </div>
+
+              <!-- Characters -->
+              <div class="panel" id="panel-chars" role="tabpanel">
+                <div id="char-list"></div>
+                <button type="button" class="btn-add-item" onclick="openNewCharModal()">
+                  + New Character
+                </button>
+              </div>
+
+              <!-- Worlds -->
+              <div class="panel" id="panel-worlds" role="tabpanel">
+                <div id="world-list"></div>
+                <button type="button" class="btn-add-item" onclick="addWorld()">
+                  + New World
+                </button>
+              </div>
+
+              <!-- Story body -->
+              <div class="panel" id="panel-body" role="tabpanel">
+                <span class="field-label">Full story</span>
+                <textarea class="journal-field tall" id="body-text"
+                          placeholder="Begin writing…"
+                          aria-label="Story text"></textarea>
+              </div>
+
+              <!-- Files / imports -->
+              <div class="panel" id="panel-files" role="tabpanel">
+                <div id="nb-import-list" class="import-list"></div>
+                <div class="import-zone" id="nb-import-zone"
+                     onclick="document.getElementById('nb-import-files').click()"
+                     ondragover="importDragOver(event,'nb-import-zone')"
+                     ondragleave="importDragLeave('nb-import-zone')"
+                     ondrop="importDrop(event,'nb-import-zone',null,'upload')">
+                  <input type="file" id="nb-import-files" multiple
+                         accept=".txt,.md,.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                         onchange="uploadImports(this)" />
+                  Click or drag files to import (.txt .md .png .jpg .webp — 20 MB max)
+                </div>
+                <div id="nb-import-error" class="modal-error" role="alert"></div>
+              </div>
+
+            </div><!-- /page-content -->
+          </div><!-- /right-content -->
+        </div><!-- /journal-right -->
+      </div><!-- /journal-spread -->
+    </div><!-- /journal-area -->
+
+    <!-- AI sidebar -->
+    <div class="ai-sidebar" id="ai-sidebar" role="complementary" aria-label="AI assistant">
+      <div class="ai-sidebar-header" onclick="toggleAiSidebar()"
+           aria-expanded="true" aria-controls="ai-sidebar-inner">
+        <span class="ai-title">✦ Story Agent</span>
+        <span class="ai-toggle" id="ai-toggle-icon">›</span>
+      </div>
+      <span class="ai-collapsed-label" aria-hidden="true">Story Agent</span>
+      <div id="ai-sidebar-inner" class="ai-sidebar-inner">
+        <div class="ai-status-pill" id="ai-status-pill">
+          <span class="dot"></span>
+          <span id="ai-status-text">Checking…</span>
+        </div>
+        <div class="ai-context-info" id="ai-context-info">
+          Requests are scoped to the open notebook. Nothing is sent until you press Send.
+        </div>
+        <div class="ai-messages" id="ai-messages" role="log" aria-live="polite"></div>
+        <div class="ai-input-area">
+          <div class="ai-input-row">
+            <textarea id="ai-input" rows="2"
+                      placeholder="Ask about your story…" disabled
+                      aria-label="Message to AI assistant"></textarea>
+            <button type="button" id="ai-send" onclick="sendAiMessage()" disabled>Send</button>
+          </div>
+        </div>
+      </div>
+    </div><!-- /ai-sidebar -->
+
+  </div><!-- /nb-body -->
+
+  <!-- IF Creation Modal -->
+  <div id="if-modal-overlay" class="if-modal-overlay" hidden onclick="cancelCreateIF(event)">
+    <div class="if-modal" role="dialog" aria-modal="true" aria-labelledby="if-modal-title">
+      <h2 id="if-modal-title" class="if-modal-heading"></h2>
+      <div class="if-modal-source" id="if-modal-source"></div>
+
+      <div id="if-modal-name-row" class="if-modal-section">
+        <label for="if-modal-name" class="if-modal-label">Name for this IF</label>
+        <input id="if-modal-name" type="text" maxlength="200" placeholder="e.g. Modern AU, No Spell Cast…"
+               class="if-modal-input" autocomplete="off" />
+      </div>
+
+      <div id="if-modal-goal-row" class="if-modal-section" hidden>
+        <label for="if-modal-goal" class="if-modal-label">Branch goal (what changes?)</label>
+        <input id="if-modal-goal" type="text" maxlength="400" placeholder="e.g. Lin Che never cast the forbidden spell"
+               class="if-modal-input" autocomplete="off" />
+      </div>
+
+      <div class="if-modal-section">
+        <div class="if-modal-label">Characters to carry over</div>
+        <div id="if-modal-chars-list" class="if-modal-checklist"></div>
+      </div>
+
+      <div class="if-modal-section">
+        <div class="if-modal-label">World notes to carry over</div>
+        <div id="if-modal-worlds-list" class="if-modal-checklist"></div>
+      </div>
+
+      <div class="if-modal-section">
+        <div class="if-modal-label">Scenes and stages to carry over (for example, events before the branch)</div>
+        <div id="if-modal-nodes-list" class="if-modal-checklist"></div>
+      </div>
+
+      <div class="if-modal-section">
+        <div class="if-modal-label">Source files to keep as references</div>
+        <div id="if-modal-assets-list" class="if-modal-checklist"></div>
+      </div>
+
+      <label class="if-modal-keep"><input type="checkbox" id="if-modal-keep-text" onchange="toggleIfKeepText(this.checked)">
+        Keep the source synopsis and story as a reference scene (not as events of this IF)</label>
+
+      <div class="if-modal-redevelop">
+        <strong>Will be re-developed:</strong> <span id="if-modal-redevelop"></span>
+      </div>
+
+      <div class="if-modal-redevelop">
+        <strong>May no longer apply (stays in the source line):</strong> <span id="if-modal-not-carried"></span>
+      </div>
+
+      <div class="if-modal-snapshot-note" id="if-modal-notes"></div>
+
+      <div id="if-modal-error" class="if-modal-error" hidden></div>
+
+      <div class="if-modal-actions">
+        <button type="button" class="btn-primary" id="if-modal-confirm" onclick="confirmCreateIF()">Create IF</button>
+        <button type="button" class="btn-sm" id="if-modal-cancel" onclick="cancelCreateIF(null)">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /notebook-screen -->
+
+<!-- ══════════════════════════════════════════════
+     PORTRAIT PREVIEW MODAL
+     Used for both upload preview and generate preview.
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="portrait-preview-modal" role="dialog"
+     aria-modal="true" aria-labelledby="portrait-preview-heading">
+  <div class="modal-box" style="max-width:360px">
+    <h3 id="portrait-preview-heading">Portrait Preview</h3>
+    <p class="modal-sub" id="portrait-preview-sub">Review before saving. Click "Use as Portrait" to apply.</p>
+    <img id="portrait-preview-img" src="" alt="Portrait preview"
+         style="width:100%;border-radius:6px;border:1px solid #c8a870;margin-bottom:.8rem;display:none" />
+    <div id="portrait-preview-status" class="modal-error"></div>
+    <div class="modal-row">
+      <button type="button" class="btn-cancel" onclick="closePortraitPreview()">Discard</button>
+      <button type="button" class="btn-confirm" id="portrait-preview-use"
+              onclick="applyPendingPortrait()">Use as Portrait</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════ */
+let currentUser   = null;   // { id, username }
+let currentNb     = null;   // full notebook mirror
+let currentWl     = null;   // current worldline row { id, name, is_origin, entry_point, ... }
+let _worldlines   = [];     // cached worldlines list for current notebook
+let _ifPending    = null;   // pending IF creation state { entry_point, sourceWlId, ... }
+let saveTimer     = null;
+let saveQueue     = Promise.resolve(true);
+let editRevision  = 0;
+let savedRevision = 0;
+let aiConfigured  = false;
+let aiImagesConfigured = false;
+let chatHistory   = [];
+let chatBusy      = false;
+let aiSidebarOpen = true;
+let _activeAuthTab = 'login';
+
+// Pending portrait: { blob, charId } — set by both upload-preview and generate
+let _pendingPortrait = { blob: null, charId: null };
+
+// Pending import files, keyed by list element id
+const _pendingFiles = {};   // listId → File[]
+
+// New-char modal draft/art lists
+const NEW_CHAR_DRAFT_LIST = 'new-char-draft-list';
+const NEW_CHAR_ART_LIST   = 'new-char-art-list';
+const NEW_NB_FILES_LIST   = 'new-nb-files-list';
+
+/* ════════════════════════════════════════════════
+   UTILS
+════════════════════════════════════════════════ */
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(el =>
+    el.classList.toggle('active', el.id === name)
+  );
+  if (name === 'auth-screen') {
+    mountAuthForms();
+  }
+}
+
+function fmtBytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n/1024).toFixed(1) + ' KB';
+  return (n/1048576).toFixed(1) + ' MB';
+}
+function pad(n) { return String(n).padStart(2,'0'); }
+
+async function api(method, path, body) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), path.startsWith('/api/ai/') ? 90000 : 12000);
+  const opts = { method, credentials: 'include', headers: {}, signal: controller.signal };
+  if (body !== undefined) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  try {
+    const r = await fetch(path, opts);
+    return await r.json();
+  } catch {
+    return { ok: false, error: 'Cannot reach server — make sure python server.py is running' };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/* ════════════════════════════════════════════════
+   AUTH FORM MOUNT / UNMOUNT
+   Forms live in <template> tags; mounted into
+   #auth-form-mount only while auth-screen is shown.
+════════════════════════════════════════════════ */
+function mountAuthForms() {
+  const mount = document.getElementById('auth-form-mount');
+  if (mount.children.length > 0) return; // already mounted
+  // Clone both templates
+  const loginNode = document.getElementById('tpl-login-form').content.cloneNode(true);
+  const regNode   = document.getElementById('tpl-register-form').content.cloneNode(true);
+  mount.appendChild(loginNode);
+  mount.appendChild(regNode);
+  // Restore active tab visibility
+  _applyAuthTabVisibility(_activeAuthTab);
+}
+
+function unmountAuthForms() {
+  const mount = document.getElementById('auth-form-mount');
+  mount.innerHTML = '';  // removes all child nodes — forms are gone from DOM
+}
+
+function _applyAuthTabVisibility(tab) {
+  const loginForm = document.getElementById('form-login');
+  const regForm   = document.getElementById('form-register');
+  if (loginForm) loginForm.style.display  = tab === 'login'    ? '' : 'none';
+  if (regForm)   regForm.style.display    = tab === 'register' ? '' : 'none';
+  const loginTab = document.getElementById('tab-login-btn');
+  const regTab   = document.getElementById('tab-reg-btn');
+  if (loginTab) {
+    loginTab.classList.toggle('active', tab === 'login');
+    loginTab.setAttribute('aria-selected', tab === 'login');
+  }
+  if (regTab) {
+    regTab.classList.toggle('active', tab === 'register');
+    regTab.setAttribute('aria-selected', tab === 'register');
+  }
+}
+
+function showAuthTab(tab) {
+  _activeAuthTab = tab;
+  _applyAuthTabVisibility(tab);
+}
+
+function disableAuthForms(flag) {
+  ['login-btn','reg-btn','login-username','login-password','reg-username','reg-password']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = flag;
+    });
+  if (flag) {
+    const errEl = document.getElementById('login-error');
+    if (errEl) errEl.textContent = 'Server not running — start with: python server.py';
+  }
+}
+
+/* ════════════════════════════════════════════════
+   BOOT
+════════════════════════════════════════════════ */
+async function boot() {
+  const data = await api('GET', '/api/me');
+  if (data.error && data.error.includes('Cannot reach')) {
+    document.getElementById('offline-banner').classList.add('show');
+    showScreen('auth-screen');   // mounts forms
+    disableAuthForms(true);
+    return;
+  }
+  if (data.ok) {
+    currentUser = { id: data.id, username: data.username };
+    unmountAuthForms();   // ensure no forms in DOM during shelf
+    enterShelf();
+  } else {
+    showScreen('auth-screen');   // mounts forms
+  }
+}
+
+/* ════════════════════════════════════════════════
+   AUTH
+════════════════════════════════════════════════ */
+async function doLogin(e) {
+  if (e) e.preventDefault();
+  const btn   = document.getElementById('login-btn');
+  const errEl = document.getElementById('login-error');
+  errEl.textContent = '';
+  btn.disabled = true;
+  const user = document.getElementById('login-username').value;
+  const pass = document.getElementById('login-password').value;
+  const data = await api('POST', '/api/login', { username: user, password: pass });
+  btn.disabled = false;
+  if (data.ok) {
+    currentUser = { username: data.username };
+    unmountAuthForms();   // remove forms & credentials from DOM
+    enterShelf();
+  } else {
+    errEl.textContent = data.error || 'Sign-in failed';
+  }
+}
+
+async function doRegister(e) {
+  if (e) e.preventDefault();
+  const btn   = document.getElementById('reg-btn');
+  const errEl = document.getElementById('reg-error');
+  errEl.textContent = '';
+  btn.disabled = true;
+  const user = document.getElementById('reg-username').value;
+  const pass = document.getElementById('reg-password').value;
+  const data = await api('POST', '/api/register', { username: user, password: pass });
+  btn.disabled = false;
+  if (data.ok) {
+    currentUser = { username: data.username };
+    unmountAuthForms();
+    enterShelf();
+  } else {
+    errEl.textContent = data.error || 'Registration failed';
+  }
+}
+
+async function doLogout() {
+  if (currentNb && !(await flushSave())) return;
+  const result = await api('POST', '/api/logout');
+  if (!result.ok) { alert(result.error || 'Sign out failed'); return; }
+  currentUser = null; currentNb = null;
+  showScreen('auth-screen');   // remounts fresh forms
+}
+
+/* ════════════════════════════════════════════════
+   SHELF
+════════════════════════════════════════════════ */
+async function enterShelf() {
+  document.getElementById('user-label').textContent = currentUser.username;
+  showScreen('shelf-screen');
+  await loadShelf();
+}
+
+const SPINE_COLORS = [
+  ['#5a3e28','#c8a870'], ['#2e4838','#90b898'], ['#3a2a50','#9888c0'],
+  ['#4e3418','#c09050'], ['#1e3848','#608090'], ['#483018','#c0a050'],
+  ['#3c3828','#a09868'], ['#4a2030','#c08088'],
+];
+const BOOKS_PER_ROW = 5;  // books per shelf row before overflow to next
+
+async function loadShelf() {
+  const data = await api('GET', '/api/notebooks');
+
+  // Clear all rows
+  for (let r = 0; r < 3; r++) {
+    document.getElementById(`books-row-${r}`).innerHTML = '';
+  }
+
+  if (!data.ok) return;
+
+  const nbs = data.notebooks || [];
+
+  // Distribute books across rows, top-to-bottom, then overflow
+  nbs.forEach((nb, idx) => {
+    const rowIdx = Math.min(Math.floor(idx / BOOKS_PER_ROW), 2);
+    const container = document.getElementById(`books-row-${rowIdx}`);
+    const [spineColor, coverColor] = SPINE_COLORS[idx % SPINE_COLORS.length];
+    const d = new Date(nb.updated_at);
+    const dateStr = `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
+
+    const card = document.createElement('div');
+    card.className = 'book-card';
+    card.setAttribute('role','listitem');
+    card.setAttribute('aria-label', nb.title);
+    card.innerHTML = `
+      <div class="book-spine-strip" style="background:${spineColor}">
+        <span class="spine-title">${esc(nb.title)}</span>
+      </div>
+      <div class="book-cover" style="background:linear-gradient(160deg,${coverColor}44 0%,${spineColor} 100%)">
+        <div class="book-cover-title">${esc(nb.title)}</div>
+        <div class="book-cover-date">${dateStr}</div>
+      </div>
+      <button type="button" class="book-del" aria-label="Delete ${esc(nb.title)}">✕</button>
+    `;
+    card.querySelector('.book-del').addEventListener('click', e => {
+      e.stopPropagation();
+      deleteNb(nb.id, nb.title);
+    });
+    card.addEventListener('click', () => openNb(nb.id));
+    container.appendChild(card);
+  });
+
+  // Add new-slot to the first non-full row (or row 2 if all full)
+  const slotRowIdx = Math.min(Math.floor(nbs.length / BOOKS_PER_ROW), 2);
+  document.getElementById(`books-row-${slotRowIdx}`).appendChild(makeNewBookSlot());
+
+  // Show empty hint on rows with no books at all
+  for (let r = 0; r < 3; r++) {
+    const row = document.getElementById(`books-row-${r}`);
+    if (row.children.length === 0) {
+      const hint = document.createElement('span');
+      hint.className = 'shelf-empty-hint';
+      hint.textContent = r === 0 ? 'Your notebooks will appear here' : '—';
+      row.appendChild(hint);
+    }
+  }
+}
+
+function makeNewBookSlot() {
+  const slot = document.createElement('button');
+  slot.type = 'button';
+  slot.className = 'new-book-slot';
+  slot.setAttribute('aria-label', 'Create new notebook');
+  slot.innerHTML = '<span class="plus" aria-hidden="true">＋</span><span>New</span>';
+  slot.addEventListener('click', openNewNbModal);
+  return slot;
+}
+
+async function deleteNb(id, title) {
+  if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+  const data = await api('POST', `/api/notebooks/${id}/delete`);
+  if (data.ok) loadShelf();
+  else alert(data.error || 'Delete failed');
+}
+
+/* ════════════════════════════════════════════════
+   NEW NOTEBOOK MODAL
+════════════════════════════════════════════════ */
+function openNewNbModal() {
+  _pendingFiles[NEW_NB_FILES_LIST] = [];
+  document.getElementById('new-nb-title').value = '';
+  document.getElementById('new-nb-error').textContent = '';
+  document.getElementById(NEW_NB_FILES_LIST).innerHTML = '';
+  document.getElementById('new-nb-modal').classList.add('show');
+  setTimeout(() => document.getElementById('new-nb-title').focus(), 50);
+}
+function closeNewNbModal() {
+  document.getElementById('new-nb-modal').classList.remove('show');
+}
+
+document.getElementById('new-nb-title').addEventListener('keydown', e => {
+  if (e.key === 'Enter') confirmNewNb();
+  if (e.key === 'Escape') closeNewNbModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeNewNbModal();
+    closeNewCharModal();
+    closePortraitPreview();
+  }
+});
+
+async function confirmNewNb() {
+  const title = document.getElementById('new-nb-title').value.trim();
+  const errEl = document.getElementById('new-nb-error');
+  errEl.textContent = '';
+  if (!title) { errEl.textContent = 'Title cannot be empty'; return; }
+  const data = await api('POST', '/api/notebooks', { title });
+  if (!data.ok) { errEl.textContent = data.error || 'Create failed'; return; }
+  const nbId = data.id;
+  const files = _pendingFiles[NEW_NB_FILES_LIST] || [];
+  if (files.length > 0) {
+    await uploadFilesToNb(nbId, files, null);
+  }
+  closeNewNbModal();
+  openNb(nbId);
+}
+
+/* ════════════════════════════════════════════════
+   NEW CHARACTER MODAL
+════════════════════════════════════════════════ */
+function openNewCharModal() {
+  if (!currentNb) return;
+  _pendingFiles[NEW_CHAR_DRAFT_LIST] = [];
+  _pendingFiles[NEW_CHAR_ART_LIST]   = [];
+  document.getElementById('new-char-name').value  = '';
+  document.getElementById('new-char-desc').value  = '';
+  document.getElementById('new-char-error').textContent = '';
+  document.getElementById(NEW_CHAR_DRAFT_LIST).innerHTML = '';
+  document.getElementById(NEW_CHAR_ART_LIST).innerHTML   = '';
+  document.getElementById('new-char-modal').classList.add('show');
+  setTimeout(() => document.getElementById('new-char-name').focus(), 50);
+}
+function closeNewCharModal() {
+  document.getElementById('new-char-modal').classList.remove('show');
+}
+
+async function confirmNewChar() {
+  if (!currentNb) return;
+  const name  = document.getElementById('new-char-name').value.trim();
+  const desc  = document.getElementById('new-char-desc').value.trim();
+  const errEl = document.getElementById('new-char-error');
+  const btn   = document.getElementById('new-char-confirm');
+  errEl.textContent = '';
+  if (!name) { errEl.textContent = 'Name cannot be empty'; return; }
+
+  btn.disabled = true;
+
+  // 1. Persist the new character via save so it gets a stable server-side ID.
+  //    Capture notebook id and character list snapshot at call time.
+  const nbId = currentNb.id;
+  const newCharId = 'c' + Date.now().toString(16);
+  const newChar = { id: newCharId, name, description: desc, has_portrait: false };
+  currentNb.characters.push(newChar);
+
+  scheduleSave();
+  const saveData = {ok: await flushSave()};
+  if (!saveData.ok) {
+    currentNb.characters = currentNb.characters.filter(c => c.id !== newCharId);
+    errEl.textContent = saveData.error || 'Failed to save character';
+    btn.disabled = false;
+    return;
+  }
+
+  // 2. Upload draft files attached to this character
+  const draftFiles = (_pendingFiles[NEW_CHAR_DRAFT_LIST] || []).slice();
+  const artFiles   = (_pendingFiles[NEW_CHAR_ART_LIST]   || []).slice();
+
+  if (draftFiles.length > 0) {
+    const r = await uploadFilesToNb(nbId, draftFiles, newCharId);
+    if (r.errors && r.errors.length) {
+      errEl.textContent = 'Draft upload: ' + r.errors.join('; ');
+    }
+    // Reload imports into currentNb
+    if (r.saved) {
+      if (!currentNb.imports) currentNb.imports = [];
+      r.saved.forEach(s => currentNb.imports.unshift({
+        id: s.id, filename: s.filename, mime: s.mime, size: s.size,
+        character_id: s.character_id, uploaded_at: new Date().toISOString(),
+      }));
+    }
+  }
+
+  // 3. If artwork was supplied, show portrait-preview for the first image
+  //    so the user can choose "Use as Portrait" before it is applied.
+  if (artFiles.length > 0) {
+    // Upload all artwork as imports too
+    const r = await uploadFilesToNb(nbId, artFiles, newCharId);
+    if (r.saved) {
+      if (!currentNb.imports) currentNb.imports = [];
+      r.saved.forEach(s => currentNb.imports.unshift({
+        id: s.id, filename: s.filename, mime: s.mime, size: s.size,
+        character_id: s.character_id, uploaded_at: new Date().toISOString(),
+      }));
+    }
+    // Queue first image for portrait preview
+    const firstImg = artFiles[0];
+    _pendingPortrait = { blob: firstImg, charId: newCharId };
+    openPortraitPreview(firstImg, 'First artwork image — use as portrait?');
+  }
+
+  btn.disabled = false;
+  closeNewCharModal();
+  renderChars();
+  renderImportList();
+  scheduleSave();
+}
+
+/* ════════════════════════════════════════════════
+   FILE IMPORT HELPERS
+════════════════════════════════════════════════ */
+function importDragOver(e, zoneId) {
+  e.preventDefault();
+  document.getElementById(zoneId).classList.add('drag-over');
+}
+function importDragLeave(zoneId) {
+  document.getElementById(zoneId).classList.remove('drag-over');
+}
+function importDrop(e, zoneId, listId, mode) {
+  e.preventDefault();
+  document.getElementById(zoneId).classList.remove('drag-over');
+  if (mode === 'upload') {
+    uploadImportsFromFiles(Array.from(e.dataTransfer.files));
+  } else if (listId) {
+    addToImportList(Array.from(e.dataTransfer.files), listId);
+  }
+}
+function importFilesChosen(input, listId, _unused) {
+  addToImportList(Array.from(input.files), listId);
+  input.value = '';
+}
+function addToImportList(files, listId) {
+  if (!_pendingFiles[listId]) _pendingFiles[listId] = [];
+  for (const f of files) {
+    if (!_pendingFiles[listId].find(x => x.name === f.name && x.size === f.size)) {
+      _pendingFiles[listId].push(f);
+    }
+  }
+  renderPendingImportList(listId);
+}
+function renderPendingImportList(listId) {
+  const el = document.getElementById(listId);
+  if (!el) return;
+  el.innerHTML = '';
+  const files = _pendingFiles[listId] || [];
+  files.forEach((f, i) => {
+    const row = document.createElement('div');
+    row.className = 'import-file-row';
+    row.innerHTML = `
+      <span class="fi-name">${esc(f.name)}</span>
+      <span class="fi-size">${fmtBytes(f.size)}</span>
+      <button type="button" class="fi-rm" aria-label="Remove ${esc(f.name)}">✕</button>
+    `;
+    row.querySelector('.fi-rm').addEventListener('click', () => {
+      _pendingFiles[listId].splice(i, 1);
+      renderPendingImportList(listId);
+    });
+    el.appendChild(row);
+  });
+}
+
+async function uploadFilesToNb(nbId, files, characterId, lineId = (currentNb?.id === nbId && currentWl ? currentWl.id : null)) {
+  if (!files.length) return { saved: [], errors: [] };
+  const fd = new FormData();
+  for (const f of files) fd.append('file', f, f.name);
+  if (characterId) fd.append('character_id', characterId);
+  // Files belong to the worldline open when the upload started.
+  if (lineId) fd.append('worldline_id', lineId);
+  try {
+    const r = await fetch(`/api/notebooks/${nbId}/imports`, {
+      method: 'POST', credentials: 'include', body: fd,
+    });
+    return await r.json();
+  } catch {
+    return { ok: false, errors: ['Upload failed — server not reachable'] };
+  }
+}
+
+async function uploadImports(input) {
+  await uploadImportsFromFiles(Array.from(input.files));
+  input.value = '';
+}
+
+async function uploadImportsFromFiles(files) {
+  if (!currentNb) return;
+  const errEl = document.getElementById('nb-import-error');
+  errEl.textContent = '';
+  const nbId = currentNb.id;  // capture at call time
+  const notebook = currentNb;
+  const result = await uploadFilesToNb(nbId, files, null, currentWl ? currentWl.id : null);
+  if (currentNb !== notebook) return;  // switched notebook or line while uploading
+  if (result.errors && result.errors.length) {
+    errEl.textContent = result.errors.join(' | ');
+  }
+  if (result.saved && result.saved.length) {
+    if (!currentNb.imports) currentNb.imports = [];
+    result.saved.forEach(s => currentNb.imports.unshift({
+      id: s.id, filename: s.filename, mime: s.mime, size: s.size,
+      character_id: s.character_id || null, uploaded_at: new Date().toISOString(),
+    }));
+    renderImportList();
+  }
+}
+
+function renderImportList() {
+  const el = document.getElementById('nb-import-list');
+  el.innerHTML = '';
+  if (!currentNb || !currentNb.imports) return;
+  const charMap = {};
+  (currentNb.characters || []).forEach(c => { charMap[c.id] = c.name; });
+  currentNb.imports.forEach(imp => {
+    const isImg = imp.mime && imp.mime.startsWith('image/');
+    const icon  = isImg ? '🖼' : '📄';
+    const charLabel = imp.character_id && charMap[imp.character_id]
+      ? `· ${esc(charMap[imp.character_id])}` : '';
+    const row = document.createElement('div');
+    row.className = 'import-row';
+    row.innerHTML = `
+      <span class="ir-icon" aria-hidden="true">${icon}</span>
+      <span class="ir-name" title="${esc(imp.filename)}">${esc(imp.filename)}</span>
+      <span class="ir-char">${charLabel}</span>
+      <span class="ir-size">${fmtBytes(imp.size)}</span>
+      <a class="ir-dl" href="${esc(importDownloadUrl(imp.id))}"
+         download="${esc(imp.filename)}" aria-label="Download ${esc(imp.filename)}">↓</a>
+      <button type="button" class="ir-rm" aria-label="Remove ${esc(imp.filename)}"
+              data-id="${imp.id}">✕</button>
+    `;
+    row.querySelector('.ir-rm').addEventListener('click', async () => {
+      const nbId = currentNb.id;
+      const notebook = currentNb;
+      // Removes this line's reference; bytes stay while another line uses them.
+      const lineQuery = currentWl ? `?worldline_id=${encodeURIComponent(currentWl.id)}` : '';
+      const r = await api('POST', `/api/notebooks/${nbId}/imports/${imp.id}/delete${lineQuery}`);
+      if (currentNb !== notebook) return;
+      if (r.ok) {
+        currentNb.imports = currentNb.imports.filter(x => x.id !== imp.id);
+        renderImportList();
+      }
+    });
+    el.appendChild(row);
+  });
+}
+
+/* ════════════════════════════════════════════════
+   NOTEBOOK OPEN / RENDER
+════════════════════════════════════════════════ */
+function rememberLine(nbId, wl) {
+  try { if (typeof localStorage !== 'undefined' && wl) localStorage.setItem('journal-line-' + nbId, wl.id); } catch {}
+}
+function rememberedLine(nbId) {
+  try { return typeof localStorage !== 'undefined' ? localStorage.getItem('journal-line-' + nbId) : null; } catch { return null; }
+}
+
+// Load one notebook as seen from one worldline. Always returns a NEW notebook
+// object, so identity checks on currentNb also reject results from another line.
+async function fetchLineNotebook(nbId, wantedLineId) {
+  const data = await api('GET', `/api/notebooks/${nbId}`);
+  if (!data.ok) throw new Error(data.error || 'Cannot open notebook');
+  const notebook = data.notebook;
+  const lines = notebook.worldlines || [];
+  const origin = lines.find(w => w.is_origin) || null;
+  const line = lines.find(w => w.id === wantedLineId) || origin;
+  if (line && !line.is_origin) {
+    const lineData = await api('GET', `/api/notebooks/${nbId}/worldlines/${line.id}`);
+    if (!lineData.ok) throw new Error(lineData.error || 'Cannot load worldline');
+    notebook.synopsis = lineData.snapshot.synopsis || '';
+    notebook.body = lineData.snapshot.body || '';
+    notebook.characters = lineData.characters || [];
+    notebook.worlds = lineData.worlds || [];
+    notebook.imports = lineData.imports || [];
+  }
+  return { notebook, line, lines };
+}
+
+// Downloads name the line they are shown in; the server refuses a line that does not use the file.
+function importDownloadUrl(fileId, line = currentWl) {
+  const base = `/api/imports/${encodeURIComponent(fileId)}/download`;
+  return line && line.id ? `${base}?worldline_id=${encodeURIComponent(line.id)}` : base;
+}
+
+function portraitUrl(charId, notebook = currentNb, line = currentWl) {
+  if (line && !line.is_origin && notebook) {
+    return `/api/notebooks/${notebook.id}/worldlines/${line.id}/portrait/${encodeURIComponent(charId)}`;
+  }
+  return `/api/characters/${encodeURIComponent(charId)}/portrait`;
+}
+
+async function openNb(id) {
+  if (currentNb && !(await flushSave())) return;
+  let loaded;
+  try {
+    loaded = await fetchLineNotebook(id, rememberedLine(id));
+  } catch (error) {
+    // A remembered IF may have been deleted: reopen the original world.
+    try { loaded = await fetchLineNotebook(id, null); }
+    catch (second) { alert(second.message || 'Cannot open notebook'); return; }
+  }
+  currentNb = loaded.notebook;
+  _worldlines = loaded.lines;
+  currentWl = loaded.line;
+  chatHistory = [];
+  chatBusy = false;
+  editRevision = savedRevision = 0;
+  document.getElementById('ai-messages').replaceChildren();
+  renderNb();
+  renderWlSwitcher();
+  showScreen('notebook-screen');
+  switchTab('synopsis');
+  checkAiStatus();
+}
+
+function renderNb() {
+  document.getElementById('nb-title-input').value = currentNb.title;
+  document.getElementById('synopsis-text').value  = currentNb.synopsis || '';
+  document.getElementById('body-text').value      = currentNb.body     || '';
+  document.getElementById('nb-sync-hint').textContent = '';
+  renderChars();
+  renderWorlds();
+  renderImportList();
+  updateLeftSummary();
+}
+
+function updateLeftSummary() {
+  const synEl  = document.getElementById('left-summary-text');
+  const charsEl = document.getElementById('left-summary-chars');
+  if (!currentNb) { synEl.textContent = '—'; charsEl.innerHTML = ''; return; }
+  synEl.textContent = (currentNb.synopsis || '').trim() || '(no synopsis yet)';
+  charsEl.innerHTML = '';
+  (currentNb.characters || []).slice(0, 6).forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'summary-char-row';
+    row.textContent = c.name || '(unnamed)';
+    charsEl.appendChild(row);
+  });
+}
+
+/* ── autosave ── */
+function scheduleSave() {
+  editRevision++;
+  document.getElementById('nb-sync-hint').textContent = 'Editing…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 800);
+}
+
+async function flushSave() {
+  clearTimeout(saveTimer);
+  if (!currentNb) return true;
+  const notebook = currentNb;
+  const wl = currentWl;  // snapshot the worldline at flush time — bind late results to original line
+  const nbId = notebook.id;
+  const revision = editRevision;
+  notebook.synopsis = document.getElementById('synopsis-text').value;
+  notebook.body     = document.getElementById('body-text').value;
+  notebook.title    = document.getElementById('nb-title-input').value;
+  // Snapshot before waiting so subsequent edits cannot mutate this request.
+  const payload = JSON.parse(JSON.stringify({
+    title: notebook.title, synopsis: notebook.synopsis, body: notebook.body,
+    characters: notebook.characters, worlds: notebook.worlds,
+  }));
+  // One atomic request per save: the origin keeps its notebook endpoint; an IF
+  // saves title and its own modules together, bound to the line captured here.
+  const saveUrl = wl && !wl.is_origin
+    ? `/api/notebooks/${nbId}/worldlines/${wl.id}`
+    : `/api/notebooks/${nbId}`;
+  const hint = document.getElementById('nb-sync-hint');
+  hint.textContent = 'Saving…';
+  // Keep requests in order: an older response must never overwrite a later edit.
+  const pending = saveQueue.catch(() => false).then(async () => {
+    const data = await api('POST', saveUrl, payload);
+    if (currentNb !== notebook) return data.ok === true;
+    if (!data.ok) {
+      hint.textContent = (data.error || 'Save failed') + ' — edits kept here. Click Save to retry.';
+      return false;
+    }
+    savedRevision = Math.max(savedRevision, revision);
+    hint.textContent = editRevision === revision ? 'Saved' : 'Editing…';
+    updateLeftSummary();
+    return true;
+  });
+  saveQueue = pending;
+  const ok = await pending;
+  // Navigation waits for edits made while the first request was in flight too.
+  if (ok && currentNb === notebook && editRevision !== revision) return flushSave();
+  return ok;
+}
+
+window.addEventListener('beforeunload', event => {
+  if (currentNb && editRevision !== savedRevision) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
+
+document.getElementById('synopsis-text').addEventListener('input', scheduleSave);
+document.getElementById('body-text').addEventListener('input',     scheduleSave);
+document.getElementById('nb-title-input').addEventListener('input', scheduleSave);
+
+/* ── tabs (left nav + right tab bar both drive the same panels) ── */
+document.querySelectorAll('.nav-btn, .page-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.panel));
+});
+
+function switchTab(name) {
+  // Update left nav
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.panel === name);
+  });
+  // Update right tab bar
+  document.querySelectorAll('.page-tab').forEach(b => {
+    const active = b.dataset.panel === name;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active);
+  });
+  // Show panel
+  document.querySelectorAll('.panel').forEach(p =>
+    p.classList.toggle('active', p.id === 'panel-' + name)
+  );
+}
+
+async function goShelf() {
+  clearTimeout(saveTimer);
+  if (!(await flushSave())) return;
+  closePortraitPreview();
+  closeNewCharModal();
+  currentNb = null;
+  showScreen('shelf-screen');
+  loadShelf();
+}
+
+/* ════════════════════════════════════════════════
+   PORTRAIT PREVIEW MODAL
+   Both upload-preview and generate-preview funnel
+   through here. _pendingPortrait holds the blob/b64
+   and the character ID captured at the moment the
+   preview is opened.
+════════════════════════════════════════════════ */
+function openPortraitPreview(blobOrB64, subtitle) {
+  const img    = document.getElementById('portrait-preview-img');
+  const subEl  = document.getElementById('portrait-preview-sub');
+  const useBtn = document.getElementById('portrait-preview-use');
+  const status = document.getElementById('portrait-preview-status');
+
+  status.textContent = '';
+  useBtn.disabled = false;
+  if (subtitle) subEl.textContent = subtitle;
+
+  if (typeof blobOrB64 === 'string') {
+    // base64 PNG from generate
+    img.src = 'data:image/png;base64,' + blobOrB64;
+  } else {
+    // File/Blob from upload
+    img.src = URL.createObjectURL(blobOrB64);
+  }
+  img.style.display = 'block';
+  document.getElementById('portrait-preview-modal').classList.add('show');
+}
+
+function closePortraitPreview() {
+  const img = document.getElementById('portrait-preview-img');
+  if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+  img.src = '';
+  img.style.display = 'none';
+  document.getElementById('portrait-preview-modal').classList.remove('show');
+  _pendingPortrait = { blob: null, charId: null };
+}
+
+async function applyPendingPortrait() {
+  const { blob, charId } = _pendingPortrait;
+  if (!blob || !charId) return;
+
+  const useBtn = document.getElementById('portrait-preview-use');
+  const status = document.getElementById('portrait-preview-status');
+  useBtn.disabled = true;
+  status.textContent = 'Saving…';
+
+  // Ensure character is persisted before uploading
+  if (!(await flushSave())) { useBtn.disabled = false; status.textContent = 'Save the notebook before applying the portrait.'; return; }
+  // The portrait belongs to the character in the line open now; bind it before awaiting.
+  const notebook = currentNb, line = currentWl;
+  const uploadUrl = portraitUrl(charId, notebook, line);
+
+  const fname = `portrait_${charId}.png`;
+  const fd = new FormData();
+  fd.append('file', blob instanceof Blob ? blob : new Blob([blob]), fname);
+
+  try {
+    const r = await fetch(uploadUrl, {
+      method: 'POST', credentials: 'include', body: fd,
+    });
+    const data = await r.json();
+    if (currentNb !== notebook) return;
+    if (data.ok) {
+      // Update local mirror
+      const ch = (currentNb.characters || []).find(c => c.id === charId);
+      if (ch) ch.has_portrait = true;
+      closePortraitPreview();
+      renderChars();
+    } else {
+      status.textContent = 'Save failed: ' + (data.error || 'unknown');
+      useBtn.disabled = false;
+    }
+  } catch {
+    status.textContent = 'Save failed — server not reachable';
+    useBtn.disabled = false;
+  }
+}
+
+/* ════════════════════════════════════════════════
+   CHARACTERS
+════════════════════════════════════════════════ */
+function renderChars() {
+  const list = document.getElementById('char-list');
+  list.innerHTML = '';
+  if (!currentNb) return;
+
+  currentNb.characters.forEach((ch) => {
+    // Capture stable references at render time
+    const charId    = ch.id;
+    const hasPortrait = ch.has_portrait;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'char-block';
+    wrap.innerHTML = `
+      <div class="char-top">
+        <div class="portrait-area">
+          ${hasPortrait
+            ? `<img class="portrait-img loaded" src="${portraitUrl(charId)}"
+                    alt="Portrait of ${esc(ch.name)}" />`
+            : `<div class="portrait-placeholder" aria-label="No portrait yet">👤</div>`}
+          <button type="button" class="portrait-btn">Upload</button>
+          <input type="file" class="portrait-file-input"
+                 accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" />
+        </div>
+        <div class="char-fields">
+          <input class="char-name" value="${esc(ch.name)}"
+                 placeholder="Character name" aria-label="Character name" />
+          <textarea class="journal-field"
+                    placeholder="Notes on background, traits, relationships…"
+                    aria-label="Character description">${esc(ch.description)}</textarea>
+        </div>
+      </div>
+      <div class="gen-row">
+        <input type="text" class="gen-prompt-input"
+               placeholder="Describe portrait (e.g. young woman, silver hair, autumn light)…"
+               aria-label="Portrait generation prompt" />
+        <button type="button" class="btn-sm-action generate-btn">Generate</button>
+      </div>
+      <div style="margin-top:.4rem">
+        <button type="button" class="btn-del-item del-char-btn">Remove Character</button>
+      </div>
+    `;
+
+    // Find this character's index in the array by id (not positional index)
+    const getIdx = () => currentNb.characters.findIndex(c => c.id === charId);
+
+    wrap.querySelector('input.char-name').addEventListener('input', e => {
+      const idx = getIdx(); if (idx < 0) return;
+      currentNb.characters[idx].name = e.target.value;
+      scheduleSave();
+    });
+    wrap.querySelector('textarea').addEventListener('input', e => {
+      const idx = getIdx(); if (idx < 0) return;
+      currentNb.characters[idx].description = e.target.value;
+      scheduleSave();
+    });
+    wrap.querySelector('.del-char-btn').addEventListener('click', () => {
+      const idx = getIdx(); if (idx < 0) return;
+      currentNb.characters.splice(idx, 1);
+      renderChars();
+      scheduleSave();
+    });
+
+    // Portrait upload → preview modal (not immediate save)
+    const fileInput = wrap.querySelector('.portrait-file-input');
+    wrap.querySelector('.portrait-btn').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      fileInput.value = '';
+      if (!file) return;
+      _pendingPortrait = { blob: file, charId };   // capture stable charId
+      openPortraitPreview(file, 'Preview — click "Use as Portrait" to save.');
+    });
+
+    // Generate portrait
+    wrap.querySelector('.generate-btn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const promptInput = wrap.querySelector('.gen-prompt-input');
+      const prompt = promptInput.value.trim();
+      if (!prompt) { alert('Enter a portrait description first'); return; }
+      if (!aiImagesConfigured) {
+        alert('AI image generation is unavailable in Gemini text mode. Upload an image instead.');
+        return;
+      }
+      btn.textContent = 'Generating…';
+      btn.disabled = true;
+      const nbId = currentNb.id;  // capture at call time
+      const generatingNotebook = currentNb;
+      const data = await api('POST', '/api/ai/image', {
+        prompt,
+        notebook_id:  nbId,
+        character_id: charId,  // stable closure reference
+      });
+      btn.textContent = 'Generate';
+      btn.disabled = false;
+      if (currentNb !== generatingNotebook) return;
+      if (!data.ok) {
+        alert('Image generation failed: ' + data.error);
+        return;
+      }
+      // Server returns b64 PNG
+      _pendingPortrait = { blob: _b64ToBlob(data.b64, 'image/png'), charId };
+      openPortraitPreview(data.b64, 'Generated portrait — click "Use as Portrait" to save.');
+    });
+
+    list.appendChild(wrap);
+  });
+
+  updateLeftSummary();
+}
+
+function _b64ToBlob(b64, mime) {
+  const binary = atob(b64);
+  const bytes  = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+/* ════════════════════════════════════════════════
+   WORLDS
+════════════════════════════════════════════════ */
+function addWorld() {
+  if (!currentNb) return;
+  currentNb.worlds.push({ id: 'w' + Date.now().toString(16), name: 'New World', description: '', is_origin: 0 });
+  renderWorlds();
+  scheduleSave();
+}
+
+function renderWorlds() {
+  const list = document.getElementById('world-list');
+  list.innerHTML = '';
+  if (!currentNb) return;
+  currentNb.worlds.forEach((w, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'world-block';
+    const isOrigin = !!w.is_origin;
+    wrap.innerHTML = `
+      ${isOrigin ? '<span class="origin-tag">Origin World (default, cannot be removed)</span>' : ''}
+      <input class="world-name" value="${esc(w.name)}"
+             placeholder="World name" data-wi="${i}"
+             ${isOrigin ? 'readonly aria-readonly="true"' : ''} aria-label="World name" />
+      <textarea class="journal-field"
+                placeholder="Setting, rules, geography…"
+                data-wi="${i}" aria-label="World description">${esc(w.description)}</textarea>
+      ${!isOrigin ? `<button type="button" class="btn-del-item" data-wi="${i}">Remove World</button>` : ''}
+    `;
+    if (!isOrigin) {
+      wrap.querySelector('input').addEventListener('input', e => {
+        currentNb.worlds[+e.target.dataset.wi].name = e.target.value;
+        scheduleSave();
+      });
+    }
+    wrap.querySelector('textarea').addEventListener('input', e => {
+      currentNb.worlds[+e.target.dataset.wi].description = e.target.value;
+      scheduleSave();
+    });
+    const delBtn = wrap.querySelector('.btn-del-item');
+    if (delBtn) {
+      delBtn.addEventListener('click', () => {
+        currentNb.worlds.splice(i, 1);
+        renderWorlds();
+        scheduleSave();
+      });
+    }
+    list.appendChild(wrap);
+  });
+}
+
+/* ════════════════════════════════════════════════
+   AI SIDEBAR
+════════════════════════════════════════════════ */
+async function checkAiStatus() {
+  const statusText = document.getElementById('ai-status-text');
+  const pill       = document.getElementById('ai-status-pill');
+  const input      = document.getElementById('ai-input');
+  const sendBtn    = document.getElementById('ai-send');
+  const ctxEl      = document.getElementById('ai-context-info');
+
+  statusText.textContent = 'Checking…';
+  pill.className = 'ai-status-pill';
+
+  const data = await api('GET', '/api/ai/status');
+  if (data.ok && data.configured) {
+    aiConfigured = true;
+    aiImagesConfigured = !!data.image_model;
+    statusText.textContent = `${data.text_model} · ${data.text_verified ? 'connection verified' : 'configured, not tested'}`;
+    pill.className = 'ai-status-pill ready';
+    input.disabled = false;
+    input.placeholder = 'Ask about your story…';
+    sendBtn.disabled = false;
+    if (currentNb) {
+      ctxEl.textContent =
+        `On Send: save and read this notebook's characters, world notes, synopsis, story and text imports. ` +
+        `Images are referenced by filename only. Suggestions do not change your work.`;
+    }
+  } else {
+    aiConfigured = false;
+    aiImagesConfigured = false;
+    statusText.textContent = 'Not configured';
+    input.disabled = true;
+    input.placeholder = 'Use an AI launcher to enable chat';
+    sendBtn.disabled = true;
+    ctxEl.textContent = 'Close the old server, then use start-with-gemini.cmd (Gemini) or start-with-ai.cmd (OpenAI). Enter the key privately in the terminal.';
+  }
+}
+
+function toggleAiSidebar() {
+  const sidebar = document.getElementById('ai-sidebar');
+  const icon    = document.getElementById('ai-toggle-icon');
+  aiSidebarOpen = !aiSidebarOpen;
+  sidebar.classList.toggle('collapsed', !aiSidebarOpen);
+  icon.textContent = aiSidebarOpen ? '›' : '‹';
+  sidebar.querySelector('.ai-sidebar-header').setAttribute('aria-expanded', aiSidebarOpen);
+}
+
+async function sendAiMessage() {
+  const input   = document.getElementById('ai-input');
+  const sendBtn = document.getElementById('ai-send');
+  const message = input.value.trim();
+  if (!message || !aiConfigured || !currentNb || chatBusy) return;
+  const notebook = currentNb;
+  chatBusy = true;
+  input.disabled = true;
+  sendBtn.disabled = true;
+  if (!(await flushSave())) {
+    chatBusy = false;
+    input.disabled = false;
+    sendBtn.disabled = false;
+    appendAiMsg('error', 'Save failed. Your message is kept; retry after saving.');
+    return;
+  }
+  if (currentNb !== notebook) return;
+
+  appendAiMsg('user', message);
+  appendAiMsg('suggestion-label',
+    `Sending with context: notebook "${currentNb?.title ?? ''}" ` +
+    `(saved characters, world notes, synopsis, story and text imports). No edits are applied.`);
+  input.value = '';
+  input.disabled = true;
+  sendBtn.disabled = true;
+
+  const nbId = currentNb?.id;   // capture at call time
+  const lineId = currentWl ? currentWl.id : undefined;
+  const data = await api('POST', '/api/ai/chat', {
+    message, notebook_id: nbId, history: chatHistory.slice(-12), worldline_id: lineId,
+  });
+
+  // Late results belong to the notebook captured when the request was sent.
+  if (currentNb !== notebook) return;
+  chatBusy = false;
+  input.disabled = false;
+  sendBtn.disabled = false;
+
+  if (data.ok) {
+    chatHistory.push({role:'user',content:message}, {role:'assistant',content:data.reply});
+    chatHistory = chatHistory.slice(-12);
+    appendAiMsg('assistant', data.reply);
+    const sources = data.sources || [];
+    appendAiMsg('suggestion-label', 'Sources: ' + sources.map(s => `[${s.id}] ${s.title}${s.truncated ? ' (excerpt)' : ''}`).join(' · '));
+    document.getElementById('ai-status-text').textContent = `${data.model} · connection verified`;
+  } else {
+    input.value = message;
+    appendAiMsg('error', data.error || 'Request failed — your message is kept for retry.');
+  }
+}
+
+function appendAiMsg(type, text) {
+  const msgs = document.getElementById('ai-messages');
+  const div  = document.createElement('div');
+  div.className = 'ai-msg ' + type;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+document.getElementById('ai-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAiMessage(); }
+});
+
+/* ════════════════════════════════════════════════
+   WORLDLINE SWITCHER
+════════════════════════════════════════════════ */
+function renderWlSwitcher() {
+  const nameEl = document.getElementById('wl-current-name');
+  if (nameEl) nameEl.textContent = currentWl ? currentWl.name : 'Origin World';
+  _renderWlMenu();
+}
+
+function _renderWlMenu() {
+  const list = document.getElementById('wl-menu-list');
+  if (!list) return;
+  list.innerHTML = '';
+  for (const wl of _worldlines) {
+    const item = document.createElement('div');
+    item.className = 'wl-menu-item' + (currentWl && wl.id === currentWl.id ? ' active' : '');
+    const badge = wl.is_origin ? '<span class="wl-badge">Origin</span>' : '';
+    item.innerHTML = `<span>${esc(wl.name)}</span>${badge}`;
+    if (!wl.is_origin) {
+      const delBtn = document.createElement('button');
+      delBtn.className = 'wl-delete-btn';
+      delBtn.title = 'Delete this IF';
+      delBtn.textContent = '✕';
+      delBtn.onclick = e => { e.stopPropagation(); deleteWorldline(wl.id, wl.name); };
+      item.appendChild(delBtn);
+    }
+    item.addEventListener('click', () => switchWorldline(wl));
+    list.appendChild(item);
+  }
+}
+
+function toggleWlMenu() {
+  const menu = document.getElementById('wl-menu');
+  const btn = document.getElementById('wl-current-btn');
+  if (!menu) return;
+  const hidden = menu.hidden;
+  menu.hidden = !hidden;
+  if (btn) btn.setAttribute('aria-expanded', String(hidden));
+  if (hidden) {
+    _renderWlMenu();
+    // close on outside click
+    const close = e => {
+      if (!document.getElementById('wl-switcher').contains(e.target)) {
+        menu.hidden = true;
+        document.removeEventListener('click', close);
+      }
+    };
+    setTimeout(() => document.addEventListener('click', close), 0);
+  }
+}
+
+async function switchWorldline(wl, options = {}) {
+  const menu = document.getElementById('wl-menu');
+  if (menu) menu.hidden = true;
+  if (!currentNb || !wl || (currentWl && wl.id === currentWl.id && !options.force)) return false;
+  const previous = currentNb;
+  const hint = document.getElementById('nb-sync-hint');
+  // Save first. A failed save keeps the current line and its unsaved edits.
+  if (!options.skipSave && !(await flushSave())) return false;
+  if (currentNb !== previous) return false;
+  let loaded;
+  try {
+    loaded = await fetchLineNotebook(previous.id, wl.id);
+  } catch (error) {
+    if (currentNb === previous) hint.textContent = (error.message || 'Cannot load this worldline') + ' — your current line is unchanged.';
+    return false;
+  }
+  if (currentNb !== previous) return false;
+  if (!loaded.line || loaded.line.id !== wl.id) {
+    _worldlines = loaded.lines;
+    renderWlSwitcher();
+    hint.textContent = 'That worldline no longer exists. Your current line is unchanged.';
+    return false;
+  }
+  // A new notebook object: any late reply bound to the old line is now ignored.
+  currentNb = loaded.notebook;
+  _worldlines = loaded.lines;
+  currentWl = loaded.line;
+  rememberLine(currentNb.id, currentWl);
+  editRevision = savedRevision = 0;
+  chatHistory = [];
+  chatBusy = false;
+  document.getElementById('ai-messages').replaceChildren();
+  document.getElementById('ai-input').disabled = !aiConfigured;
+  document.getElementById('ai-send').disabled = !aiConfigured;
+  renderNb();
+  renderWlSwitcher();
+  hint.textContent = '';
+  return true;
+}
+
+async function deleteWorldline(wlId, wlName) {
+  if (typeof confirm === 'function' && !confirm(`Delete IF "${wlName}"? Its own records are removed. Files still used by another line are kept.`)) return;
+  const deletingCurrent = currentWl && currentWl.id === wlId;
+  if (!(await flushSave())) { alert('Please save your current edits before deleting an IF.'); return; }
+  const notebook = currentNb;
+  const data = await api('POST', `/api/notebooks/${notebook.id}/worldlines/${wlId}/delete`);
+  if (currentNb !== notebook) return;
+  if (!data.ok) { alert(data.error || 'Delete failed'); return; }
+  _worldlines = _worldlines.filter(w => w.id !== wlId);
+  if (deletingCurrent) {
+    // The open line is gone, so there is nothing left to save there.
+    const origin = _worldlines.find(w => w.is_origin);
+    if (origin) await switchWorldline(origin, { skipSave: true, force: true });
+  }
+  renderWlSwitcher();
+}
+
+/* ════════════════════════════════════════════════
+   IF CREATION MODAL
+════════════════════════════════════════════════ */
+const IF_KINDS = { characters: 'if-modal-chars-list', worlds: 'if-modal-worlds-list',
+                   nodes: 'if-modal-nodes-list', assets: 'if-modal-assets-list' };
+const IF_KIND_LABELS = { characters: 'characters', worlds: 'world notes', nodes: 'scenes', assets: 'files' };
+
+function renderIfPlan() {
+  if (!_ifPending) return;
+  const plan = _ifPending.plan;
+  for (const [kind, listId] of Object.entries(IF_KINDS)) {
+    const items = plan.available[kind] || [];
+    const el = document.getElementById(listId);
+    el.innerHTML = items.length
+      ? items.map(item => `<label><input type="checkbox" data-if-kind="${kind}" data-if-id="${esc(item.id)}" ` +
+          `${_ifPending.selected[kind].has(item.id) ? 'checked' : ''} ` +
+          `onchange="toggleIfItem(this.dataset.ifKind, this.dataset.ifId, this.checked)"> ${esc(item.title || '(untitled)')}</label>`).join('')
+      : '<div class="journal-muted" style="font-size:.8rem;padding:.3rem 0">None in the source line</div>';
+  }
+  document.getElementById('if-modal-redevelop').textContent = plan.redevelop.join(', ');
+  document.getElementById('if-modal-notes').textContent = plan.notes.join(' ');
+  renderIfNotCarried();
+}
+
+function renderIfNotCarried() {
+  const plan = _ifPending.plan;
+  const parts = Object.keys(IF_KINDS).map(kind => {
+    const left = (plan.available[kind] || []).filter(item => !_ifPending.selected[kind].has(item.id));
+    return left.length ? `${IF_KIND_LABELS[kind]}: ${left.map(item => item.title || '(untitled)').join(', ')}` : '';
+  }).filter(Boolean);
+  document.getElementById('if-modal-not-carried').textContent = parts.length ? parts.join(' · ') : 'Nothing; every record is carried over.';
+}
+
+function toggleIfItem(kind, id, checked) {
+  if (!_ifPending || !_ifPending.selected[kind]) return;
+  if (checked) _ifPending.selected[kind].add(id); else _ifPending.selected[kind].delete(id);
+  renderIfNotCarried();
+}
+
+function toggleIfKeepText(checked) {
+  if (_ifPending) _ifPending.keepText = !!checked;
+}
+
+// Step 1: save, then ask the server what would be inherited from the saved
+// source line. Nothing is written until confirmCreateIF.
+async function startCreateIF(entryPoint) {
+  const menu = document.getElementById('wl-menu');
+  if (menu) menu.hidden = true;
+  if (!currentNb || !currentWl) return;
+  const notebook = currentNb, source = currentWl;
+  const hint = document.getElementById('nb-sync-hint');
+  if (!(await flushSave())) { hint.textContent = 'Save your current edits before creating an IF.'; return; }
+  if (currentNb !== notebook) return;
+  const data = await api('POST', `/api/notebooks/${notebook.id}/worldlines`, {
+    preview: true, entry_point: entryPoint, source_worldline_id: source.id,
+  });
+  if (currentNb !== notebook) return;
+  if (!data.ok) { hint.textContent = data.error || 'Could not prepare the IF preview.'; return; }
+  const plan = data.preview;
+  _ifPending = {
+    notebook, entry_point: entryPoint, source_wl_id: source.id, plan, keepText: false,
+    selected: Object.fromEntries(Object.keys(IF_KINDS).map(kind => [kind, new Set(plan.selected[kind] || [])])),
+  };
+  document.getElementById('if-modal-title').textContent = entryPoint === 'switch_world' ? 'Switch World' : 'Change a Decision';
+  document.getElementById('if-modal-source').textContent = `Source worldline: ${plan.source.name} (as saved now)`;
+  document.getElementById('if-modal-goal-row').hidden = entryPoint !== 'change_decision';
+  document.getElementById('if-modal-name').value = '';
+  document.getElementById('if-modal-goal').value = '';
+  document.getElementById('if-modal-keep-text').checked = false;
+  document.getElementById('if-modal-error').hidden = true;
+  document.getElementById('if-modal-confirm').disabled = false;
+  document.getElementById('if-modal-cancel').disabled = false;
+  renderIfPlan();
+  document.getElementById('if-modal-overlay').hidden = false;
+  document.getElementById('if-modal-name').focus?.();
+}
+
+function cancelCreateIF(event) {
+  if (event && event.target !== document.getElementById('if-modal-overlay')) return;
+  if (_ifPending && _ifPending.creating) return;  // the create request is already on its way
+  document.getElementById('if-modal-overlay').hidden = true;
+  _ifPending = null;
+}
+
+// Step 2: create exactly the previewed snapshot. If the source changed after
+// the preview, the server refuses and the author reviews again.
+async function confirmCreateIF() {
+  const pending = _ifPending;
+  if (!pending || pending.creating) return;
+  const errorEl = document.getElementById('if-modal-error');
+  const confirmBtn = document.getElementById('if-modal-confirm');
+  errorEl.hidden = true;
+  const name = document.getElementById('if-modal-name').value.trim();
+  if (!name) { errorEl.textContent = 'Please enter a name for this IF.'; errorEl.hidden = false; return; }
+  if (currentNb !== pending.notebook) { cancelCreateIF(null); return; }
+  const payload = {
+    entry_point: pending.entry_point,
+    source_worldline_id: pending.source_wl_id,
+    name,
+    branch_note: pending.entry_point === 'change_decision' ? document.getElementById('if-modal-goal').value.trim() : '',
+    keep_source_text: !!pending.keepText,
+    inherit_character_ids: Array.from(pending.selected.characters),
+    inherit_worldview_ids: Array.from(pending.selected.worlds),
+    inherit_node_ids: Array.from(pending.selected.nodes),
+    inherit_asset_ids: Array.from(pending.selected.assets),
+    expected_source_version: pending.plan.source_version,
+  };
+  pending.creating = true;
+  confirmBtn.disabled = true;
+  document.getElementById('if-modal-cancel').disabled = true;
+  confirmBtn.textContent = 'Creating…';
+  const data = await api('POST', `/api/notebooks/${pending.notebook.id}/worldlines`, payload);
+  pending.creating = false;
+  confirmBtn.disabled = false;
+  document.getElementById('if-modal-cancel').disabled = false;
+  confirmBtn.textContent = 'Create IF';
+  if (_ifPending !== pending || currentNb !== pending.notebook) return;
+  if (!data.ok) {
+    errorEl.textContent = data.error || 'Failed to create IF.';
+    errorEl.hidden = false;
+    return;
+  }
+  const newWl = { id: data.id, name: data.name, entry_point: data.entry_point, is_origin: 0,
+                  source_worldline_id: data.source_worldline_id, branch_note: data.branch_note };
+  _worldlines.push(newWl);
+  document.getElementById('if-modal-overlay').hidden = true;
+  _ifPending = null;
+  await switchWorldline(newWl);
+}
+
+/* ════════════════════════════════════════════════
+   BOOT
+════════════════════════════════════════════════ */
+</script>
+<script src="/journal-workspace.js"></script>
+</body>
+</html>

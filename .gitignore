@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+node_modules/
+browser-test-runtime.local.json
+data.db*
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+*.key
+output/*
+!output/validation.json

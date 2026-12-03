@@ -1,0 +1,13 @@
+{
+  "name": "otherworld-journal-checks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional developer checks. The application runs on Python's standard library.",
+  "scripts": {
+    "test": "node --test test_frontend.cjs",
+    "test:browser": "node test_browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
