@@ -1,5 +1,16 @@
 # 最终交付任务交接（2026-12-03，最新权威接续点）
 
+## 公开仓库及下载已完成（2026-12-03，最新状态）
+
+- 已按作者授权创建公开仓库 [EMMoQi/otherworld-journal](https://github.com/EMMoQi/otherworld-journal)，发布 [v0.1.0-preview](https://github.com/EMMoQi/otherworld-journal/releases/tag/v0.1.0-preview)。[源码 ZIP 直链](https://github.com/EMMoQi/otherworld-journal/releases/download/v0.1.0-preview/otherworld-journal-local-preview.zip)可直接用于测试版本入口；本地运行，不冒充网页部署。
+- 发布 tag 对应真实当前提交 `7eabc81a6cd819f5840ede64208d1e59f16d5874`。ZIP 为 328,197 字节，SHA-256=`ab61a84859644ef5652451085e803175d37eda142f3cf929f76b187813383654`。Release 同时附有哈希绑定的 release-validation.json。42 文件按允许列表发布，无作者数据库／密钥／上传作品／原始模型报告／history／competitors。
+- 独立 Python HTTP 客户端未带认证／Cookie，实际下载并核对 ZIP 原字节、GitHub digest、tag 下全部 42 文件清单与内容、MIT 识别、根 .kiro 原 Spec／元数据；**12 项公开检查全部通过**。报告 output/publication-validation.json。原 Spec 与元数据上传原字节保留，未伪造 Kiro 对话、截图或历史提交；证据索引明确由 Codex 生成。
+- 连接器对新仓库写入返回 403 Resource not accessible by integration，未扩大权限；改由作者已登录的 GitHub 网页正常提交。之前一次创建 metadata 的导航未完成时没有记为成功，后续上传全量原文件并以公开标签字节复核为准。此为真实发布过程记录，不重构早期 Git 历史。
+- main 的 README／PLAN 将补入正式链接；冻结 tag／ZIP 保持原样，release-manifest.json 对应冻结包；包内发布前的 pending 为当时审计状态，最新发布状态以 Release 及 main 顶部为准。后续不要重新 build 覆盖本机已发布同名 ZIP 后再误称与线上一致；新包需新版本或明确换包。
+- 本轮沿用 207 项回归、原浏览器／真实 Gemini 证据；新增真实模型请求 0。下一步准备录屏临时库／虚构内容和 2:45 英文脚本，实际视频录制上传与 Devpost 最终提交仍未完成，submission_ready=false。原始 Kiro IDE 对话截图未在发布允许列表发现，保留作者本地原件；不要将新生成的证据索引当作原始 IDE 截图。
+- **录屏准备已完成**：作者本地 `output/start-recording-demo.cmd`（或 `python output/start-recording-demo.py`）复用已验收的 test_browser_server.py 固定推理，创建全新临时库与 The Lantern Ferry 虚构四模块素材。页面全程附 **DETERMINISTIC DEMO FIXTURE — NO LIVE AI** 标签，不修改已发布产品源码。登录使用专用虚构账号 recording_demo / fictional-demo-only；关闭终端后数据丢弃，勿在该库保存真实作品。`--check` 的四项新入口检查通过：虚构种子、早期蓝眼正文、持续标签、准备期无提案／模型调用；报告 output/recording-setup-validation.json。这是录屏入口检查，不是重跑产品 IF 验收，也不冒充新真实模型证据。脚本／报告是作者本地辅助文件，未混入冻结 Release。
+- **下一步录制**：双击上述 CMD，保留终端并打开打印地址；登录后按下方 2:45 脚本录 The Lantern Ferry →实际固定的两个候选→批准／撤销→Change a Decision→Compare IFs／借用待批→原线不变→真实 Kiro Spec。固定回复只新增 Rescue cost 规则与 After the rescue 场景，不能解说为整套五字段真实推理；如需展示建书动作，可先建一个空手账再回到预备作品。建议 1920×1080、浏览器 100% 缩放、画面不含其他账号或作品；不展示 API 密钥。公开视频／最终提交仍待实际完成。
+
 ## GitHub 公开发布接续（2026-12-03，当前步骤）
 
 - 作者已明确授权创建 GitHub 公开仓库与源码下载链接，要求保留真实 Kiro 证据、排除私密作品／密钥，然后准备录屏。GitHub 连接器身份已核实为 EMMoQi；连接器缺少建仓及 Release 附件上传功能，本机未安装 gh，现有 Git credential helper 没有可用 GitHub 凭据。已打开 GitHub 官方建仓页面，目前停在登录；仅需作者在浏览器正常登录，不向聊天发送密码、令牌或验证码。

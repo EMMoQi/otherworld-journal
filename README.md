@@ -1,5 +1,9 @@
 # Otherworld Journal · Kiroween
 
+[Public repository](https://github.com/EMMoQi/otherworld-journal) · [Download the tested source ZIP](https://github.com/EMMoQi/otherworld-journal/releases/download/v0.1.0-preview/otherworld-journal-local-preview.zip) · [Release and SHA-256](https://github.com/EMMoQi/otherworld-journal/releases/tag/v0.1.0-preview)
+
+Published December 3, 2026. Unauthenticated download and all 42 tagged source files were verified against the reviewed archive. The immutable `v0.1.0-preview` tag points to commit `7eabc81a6cd819f5840ede64208d1e59f16d5874`; `release-manifest.json` describes that frozen archive. Current README/PLAN publication notes were updated afterward. The video and Devpost submission are still pending.
+
 A local writing workspace for original characters and connected stories. Keep character profiles, worldbuilding, synopses, scenes, and source artwork together. Ask a story agent to trace the effects of a creative decision, review proposed edits with sources, and apply only the changes you approve.
 
 The application interface is in English. Authors can write stories and chat in their preferred language; existing content is preserved.
@@ -118,7 +122,7 @@ The repository was still uncommitted and had no remote at the delivery audit on 
 
 This is a local desktop test build. Download and extract the source ZIP, run `python launch-notebook.py --no-browser`, and open the printed loopback URL on the same computer. Register a new local account; no shared login is needed. The editor, IF creation, manual edits, comparison, borrowing, approval/undo and project export work without a model key. AI generation requires a separately configured provider and available quota. Recorded real-model results do not make that provider available on a judge's computer. See QUICKSTART.md for restart, backup and error handling.
 
-Public repository, downloadable release and video URLs are not yet available. Until those links and judge access are verified, this remains a local preview and `submission_ready=false`. The selected Kiroween 2026 category is **Costume Contest**; the final recording must demonstrate the actual interface and interaction. Planning and historical Chinese records have their current product, usage and contribution summary in this English README.
+The public repository and test-build download are linked at the top. Unauthenticated download, exact tagged source contents, MIT detection and original Kiro Spec/metadata presence passed all twelve publication checks on December 3, 2026. The release also includes its SHA-256-bound clean-start verification report. This remains a local preview and `submission_ready=false` while the actual video and Devpost submission are pending. The selected category is **Costume Contest**; the recording must demonstrate the actual interface and interaction. Planning and historical Chinese records have their current product, usage and contribution summary in this English README.
 
 Project source is licensed under the [MIT License](LICENSE). Provider services have their own terms. The source license does not grant rights to an author's uploaded stories or artwork, which are excluded from the release.
 
@@ -147,7 +151,7 @@ The following internal planning documents are maintained in Chinese:
 - [Product definition](SOFTWARE.md)
 - [Implementation plan and verification status](PLAN.md)
 - [Kiro input and interface constraints](KIRO_TEMPLATE.md)
-- [Competitor references](competitors/README.md)
-- [Historical exploration](history/README.md)
+
+Competitor research, historical prototypes, author databases/uploads and raw provider reports are retained locally and excluded from this public source release.
 
 Provider references: [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing), [Gemini text generation](https://ai.google.dev/gemini-api/docs/text-generation), [OpenAI text model](https://developers.openai.com/api/docs/models/gpt-4.1-mini), and [OpenAI image editing](https://developers.openai.com/api/reference/resources/images/methods/edit).
