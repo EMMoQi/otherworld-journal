@@ -1,0 +1,114 @@
+{
+  "kind": "codex-generated-evidence-index",
+  "not_original_kiro_chat": true,
+  "report_contents_excluded": true,
+  "additional_provider_calls_for_this_index": 0,
+  "spec_original_hashes": {
+    ".kiro/specs/independent-if/.config.kiro": "731d33bfe24a09c010405ae18b80b52c3687acbf0550486aec40640286c518ee",
+    ".kiro/specs/independent-if/design.md": "6e0aa9d7ee0c04b187c1b3c02f0dca406abb129a845f76356eb0bb9dfe4869e9",
+    ".kiro/specs/independent-if/requirements.md": "b40bfa65fa65ec142316f8be4464e54f95c7a62f3fb7fa996c503ff5319a302c",
+    ".kiro/specs/independent-if/tasks.md": "b5708a81292712f3cd04b061419f560f0922cefd0e391c5c079d26b82b9ac836",
+    ".kiro/specs/worldline-text-proposal/.config.kiro": "319a50022551c51f9e9793416ef1217b5ec266c17fd114447eb14ff3b0bd1ee7",
+    ".kiro/specs/worldline-text-proposal/requirements.md": "a970267f7d02c2463030d63d93d30a029ff28571cdd4dc9c66d67bc11eb593a4"
+  },
+  "reports": [
+    {
+      "local_original": "output/validation.json",
+      "sha256": "4ff1efa1e076c47c1949356af92a4e72cd0a39abec29bf90edc089030cb7ad90",
+      "status": null,
+      "acceptance_status": null,
+      "checked_at": "2026-12-03T09:46:05.498039+00:00",
+      "run_id": null,
+      "test_count": 207,
+      "inference": null,
+      "source_sha256": null,
+      "additional_provider_calls": null
+    },
+    {
+      "local_original": "output/browser-validation.json",
+      "sha256": "58f58522d3dd029671713e325c9a28a794de9dcc1d70bee286d8da4f28419e84",
+      "status": "passed",
+      "acceptance_status": null,
+      "checked_at": "2026-12-03T09:27:02.867Z",
+      "run_id": "c83c866314a440f1ad5bc63bd5c92583",
+      "test_count": 0,
+      "inference": "local-fixture",
+      "source_sha256": null,
+      "additional_provider_calls": null
+    },
+    {
+      "local_original": "output/live-ai-acceptance.json",
+      "sha256": "325aa67db47a55cccac36ee12013c23c426101b7923a83ecf45f9217bfb36a45",
+      "status": "succeeded",
+      "acceptance_status": null,
+      "checked_at": null,
+      "run_id": null,
+      "test_count": 9,
+      "inference": null,
+      "source_sha256": null,
+      "additional_provider_calls": null
+    },
+    {
+      "local_original": "output/live-ai-replay.json",
+      "sha256": "1f5884ecae15ae2dc4c61f0c710a052df92968cc510a9010f5966064db3347fe",
+      "status": "passed",
+      "acceptance_status": null,
+      "checked_at": null,
+      "run_id": null,
+      "test_count": 16,
+      "inference": null,
+      "source_sha256": "325aa67db47a55cccac36ee12013c23c426101b7923a83ecf45f9217bfb36a45",
+      "additional_provider_calls": 0
+    },
+    {
+      "local_original": "output/live-ai-later-stage.json",
+      "sha256": "81e5505ccb84bee494a3c9b005b405455458bb3ec1bb16271b302e6ac8ce23bc",
+      "status": "succeeded",
+      "acceptance_status": null,
+      "checked_at": null,
+      "run_id": null,
+      "test_count": 14,
+      "inference": null,
+      "source_sha256": null,
+      "additional_provider_calls": null
+    },
+    {
+      "local_original": "output/live-ai-later-stage-replay.json",
+      "sha256": "a9a5e0e0505dd82104d8f505c63ada421326708ae9e10e437632bcf7b97cea82",
+      "status": "passed",
+      "acceptance_status": null,
+      "checked_at": null,
+      "run_id": null,
+      "test_count": 16,
+      "inference": null,
+      "source_sha256": "81e5505ccb84bee494a3c9b005b405455458bb3ec1bb16271b302e6ac8ce23bc",
+      "additional_provider_calls": 0
+    },
+    {
+      "local_original": "output/live-ai-if.json",
+      "sha256": "4be4a839370f07bf8c1500286b942571d24d74ad64fc09ae3724c2991195fd04",
+      "status": "succeeded",
+      "acceptance_status": "passed",
+      "checked_at": null,
+      "run_id": null,
+      "test_count": 16,
+      "inference": null,
+      "source_sha256": null,
+      "additional_provider_calls": null
+    },
+    {
+      "local_original": "output/live-ai-if-replay.json",
+      "sha256": "affcef0f0921a06736bdd4e81492172ec05d990bb698110d55e47926e0e5ebcf",
+      "status": "passed",
+      "acceptance_status": null,
+      "checked_at": null,
+      "run_id": null,
+      "test_count": 15,
+      "inference": null,
+      "source_sha256": "4be4a839370f07bf8c1500286b942571d24d74ad64fc09ae3724c2991195fd04",
+      "additional_provider_calls": 0
+    }
+  ],
+  "contribution": "Kiro: independent IF and associated specs/implementation/tests; Codex: existing local workflow, provider integration, validation and release tools. See README.md.",
+  "limits": "Bounded fixture acceptance; no claim of arbitrary story quality. Original Kiro chats/screenshots have not been found in the publication allowlist and are not fabricated."
+}
