@@ -1,0 +1,116 @@
+{
+  "checked_at": "2026-12-03T09:46:05.498039+00:00",
+  "checks": [
+    {
+      "name": "python-syntax",
+      "status": "passed"
+    },
+    {
+      "name": "test_server.py",
+      "status": "passed",
+      "exit_code": 0,
+      "tests": 43
+    },
+    {
+      "name": "test_journal.py",
+      "status": "passed",
+      "exit_code": 0,
+      "tests": 50
+    },
+    {
+      "name": "test_worldlines.py",
+      "status": "passed",
+      "exit_code": 0,
+      "tests": 33
+    },
+    {
+      "name": "test_ai.py",
+      "status": "passed",
+      "exit_code": 0,
+      "tests": 14
+    },
+    {
+      "name": "test_journeys.py",
+      "status": "passed",
+      "exit_code": 0,
+      "tests": 26
+    },
+    {
+      "name": "javascript-syntax",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "name": "frontend",
+      "status": "passed",
+      "exit_code": 0,
+      "tests": 41
+    },
+    {
+      "name": "browser",
+      "checked_at": "2026-12-03T09:27:02.867Z",
+      "run_id": "c83c866314a440f1ad5bc63bd5c92583",
+      "status": "passed",
+      "inference": "local-fixture",
+      "viewport_widths": [
+        1440,
+        390
+      ],
+      "phases": [
+        "empty-start",
+        "preview",
+        "approval",
+        "character-return",
+        "reopen",
+        "narrow-layout",
+        "undo",
+        "if-switch-world-preview-cancel",
+        "if-switch-world-create",
+        "if-portrait",
+        "if-edit-and-switch",
+        "if-change-decision-create",
+        "if-proposal-approve-undo",
+        "if-reopen",
+        "if-narrow-layout",
+        "if-late-result",
+        "if-compare-borrow",
+        "if-origin-unchanged"
+      ],
+      "note": "IF phases use the local inference fixture. They verify browser behaviour, not live-model quality inside an IF."
+    },
+    {
+      "name": "real-provider",
+      "status": "passed",
+      "provider_calls": 2,
+      "offline_replay_verified": true,
+      "reason": "One real response passed the fictional fixture checks, with approval/undo verified offline when replayed. Broad semantic quality still requires review."
+    },
+    {
+      "name": "complex-ai-replay",
+      "status": "passed",
+      "additional_provider_calls": 0,
+      "reason": "Captured real reply with offline dependency/conflict checks and a synthetic later-stage continuation; no new live quality claim."
+    },
+    {
+      "name": "real-provider-later-stage",
+      "status": "passed",
+      "provider_calls": 2,
+      "offline_replay_verified": true,
+      "reason": "One real three-stage fictional case; broader creative quality remains unverified."
+    },
+    {
+      "name": "real-provider-if",
+      "status": "passed",
+      "provider_calls": 2,
+      "reason": "One isolated fictional IF case, with target approval/undo and unchanged origin/sibling checks; not a general quality guarantee."
+    }
+  ],
+  "automated_checks_passed": true,
+  "submission_ready": false,
+  "remaining_acceptance": [
+    "Final clean-source archive extraction/startup and publication review (recorded separately in PLAN.md)",
+    "Broader real-provider creative quality beyond the recorded fictional fixtures",
+    "Visual review and browser workflows beyond the recorded origin and complete IF fixture phases",
+    "Public repository, demo video and competition submission"
+  ]
+}
