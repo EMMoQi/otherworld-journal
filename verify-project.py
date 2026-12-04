@@ -21,7 +21,7 @@ def main():
     for file in ROOT.glob('*.py'):
         ast.parse(file.read_text(encoding='utf-8'),filename=file.name)
     checks.append({'name':'python-syntax','status':'passed'})
-    commands=[(file,[sys.executable,'-W','error::ResourceWarning',file]) for file in ('test_server.py','test_journal.py','test_worldlines.py','test_ai.py','test_journeys.py')]
+    commands=[(file,[sys.executable,'-W','error::ResourceWarning',file]) for file in ('test_server.py','test_journal.py','test_worldlines.py','test_ai.py','test_journeys.py','test_live_session.py')]
     node=shutil.which('node')
     if node:
         commands += [('javascript-syntax',[node,'--check','journal-workspace.js']),('frontend',[node,'--test','test_frontend.cjs'])]

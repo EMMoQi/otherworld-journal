@@ -12,6 +12,8 @@ Keep all project files in one directory. See README.md for the current feature l
 
 ## Review workflow
 
+For bounded real-Gemini acceptance, double-click `start-gemini-test.cmd`, enter the key at the hidden terminal prompt, and use its printed URL (normally `http://127.0.0.1:8765`). Register a new local account and create a notebook with fictional material. This entry point uses a separate blank database, makes no startup API request, and shares a maximum of five attempts across chat, proposals, category suggestions and automatic corrections. Each attempt counts input first; output is capped at 600 chat / 3600 proposal and 15K overall. See the printed session folder's `usage.json` for actual reported token usage, separate from reserved ceilings. Keep the terminal open. The old port-19760 visual sandbox has fixed replies and cannot demonstrate real Gemini. The new launcher has not been added to the frozen public v0.1.0-preview archive.
+
 1. Create a notebook from the empty bookshelf. Continue creating opens your character, linked moments and source materials; the four editing modules remain available.
 2. Import original draft files/artwork through Files. In Nodes & Sources, add scenes/stages and traceable references, label asset status and applicable stage.
 3. In Chat, discuss ideas; history is saved. Choose Prepare changes from this discussion to carry context into Review Changes. Select scope and generate a proposal for existing edits, new characters, world notes or scenes.

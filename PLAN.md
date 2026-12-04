@@ -1,5 +1,111 @@
 # 最终交付任务交接（2026-12-03，最新权威接续点）
 
+## 最终交付继续：新版源码候选与文案（2026-12-04）
+
+作者接受核心流程视频满足演示目的，继续完成交付；不为全功能覆盖补录或新增模型调用。成片 176.3 秒保持不变。新版源码候选采用 output/otherworld-journal-v0.2.0-preview.zip；旧 v0.1 ZIP、tag 与下载链接冻结不覆盖。打包工具新增 --output 且拒绝覆盖已有文件，检查工具新增 --archive / --report，避免改写旧版交付报告。README 更新已有 219 项回归和真实五处联动／人工补正事实；英文 Devpost 稿已同步浅色幽灵手账界面、真实结果回放与明确分工。Codex 证据索引仅刷新现有统一回归记录，原 Kiro Spec 哈希逐一核对，不改原文件。
+
+当前仍待：新包干净启动／重启检查及公开新版发布；YouTube 公开上传并验证；Devpost 填写／预览／作者资格确认与最终提交。公网部署继续暂缓，submission_ready=false。下方旧录制停点及旧“尚未录制／未发布”段落保留为历史，以上方最新完成记录为准。
+
+
+## 成片重要功能覆盖复核（2026-12-04，作者追问后）
+
+已对照 README 已实现功能表与 output/video-edit/edit-manifest.json 核查，复用已完成的视觉验片结果，不重跑产品／模型测试。结论：176.3 秒成片覆盖核心创作主线，但**不能称所有重要已完成功能都已展示**。实际包含注册／登录、新建书架手账、四模块、真实五处联动回放、人工补正、审批前不写入／批准／早期段落和节点保留／撤销、独立 IF／比较／借用待批、文本来源导入／项目 ZIP 导出，以及原 Spec 摘录与真实分工。
+
+明确缺项：多分类书架（计数／折叠／改名排序／移动书本）没有实际演示；图片上传／角色画像／封面候选确认没有演示；项目恢复没有演示（视频只是字幕说明恢复创建另一本，不能当作实际操作证据）；Chat 与“讨论转提案”没有完整过程（剪辑已去掉空白禁用聊天入口，本次真实会话直接生成提案，没有真实闲聊结果可回放）。AI 分类建议、逐题回答／问题解决、AI 新建角色、任务取消重试等亦未逐项录入，不能拿已验收或文案提及代替镜头。生成／编辑图片在当前 Gemini 文字模式下禁用，不为覆盖清单新增生图或切换付费服务。
+
+若补充重要能力，应优先补多分类书架、上传图片／封面确认、ZIP 恢复三个零模型调用的真实 UI 镜头，并压缩重复阅读／结尾片段维持 <180 秒；完整真实 Chat 补录会产生新请求，当前没有授权打破零新增额度限制，不伪造聊天或用固定回复冒充真实推理。此次是覆盖审计，尚未重新录制或改写现有 MP4；本地成片的时长、哈希与已有验片结论不变。比赛中的 Kiro 使用说明与原始 Spec 仍需随公开源代码及 Devpost 文案一起提供，不能将 12 秒的摘录画面说成完整 IDE 开发历程。
+
+## 演示视频剪辑已完成（2026-12-04，最新接续点）
+
+- **已完成本地成片**：output/Otherworld-Journal-Kiroween-demo.mp4，**176.3 秒（2:56.3）**，H.264、1920×1080、30 fps、静音英文烧录字幕，5,498,070 字节；SHA-256=`8601210e122874c22663cfdaceb1dcd0f0b9fed21cf8840ba4b830f56bfe499d`。另有同名 .en.srt 外挂英文字幕。未上传 YouTube，也未提交 Devpost，submission_ready=false。
+- 作者原始录像 output/屏幕录制 2026-12-04 041435.mp4，1035.435125 秒、2558×1598、2,244,942,409 字节，**完整保留且前后哈希一致**：`dc3887ba55c533df3e14dd7e5aabcaca2a87e068bef1905ebd34f52eb54c1244`。原录像包含聊天／系统文件选择／无关下载记录和环境声音，不可直接公开。
+- 按作者要求移除约 **859.1 秒**：全部聊天界面、窗口切换、数分钟连续静止、文件选择器、保存密码提示、无关下载历史及操作等待；原环境音轨整条移除。最终 32 段采用正常速度，没有整段加速或假装新现场生成。关键候选／早期节点／比较／导出做裁切放大，移除浏览器栏、任务栏与原长字幕，重做简短英文说明。最长低变化连续画面约 **8 秒**，是有意留出的阅读时间，不保留几十秒以上思考停顿。
+- **已保留内容**：本地注册（含真实重名验证）、登录、新建空手账／书架、人物／规则／梗概／正文、真实 Gemini 五处联动候选回放、先审阅后批准、明确的人工补正、整批采纳、早期蓝眼段落与节点及来源保留、批次撤销、独立 IF 继承预览／手动独立改梗概／原线不变、比较和借用仅形成待批提案、来源文件导入／项目 ZIP 导出，以及原 Kiro Spec 摘录和 Kiro／Codex 真实分工。
+- **真实性说明保留**：持续顶栏 ACTUAL APP FOOTAGE / Captured Gemini result replay / No new model calls；人工恢复画像阶段句明确为 human correction；结尾列 2 次真实生成（含一次纠错）、9,513 reported tokens、本次回放新增 0 调用。原 Kiro 文件与分工不改，摘录页不冒充 IDE 对话。真实会话 usage.json 仍为 2 次生成／2 次 countTokens，没有为录制或剪辑新增请求。
+- **实际校验完成**：完整成片解码成功，时长／编码／帧率／无音轨检查通过；每半秒抽帧 **353 张**、10 张联系表全部人工查看，关键 60 秒规则候选另以全分辨率核对清晰度。未见聊天、无关下载历史、浏览器栏／任务栏或保存密码提示；暗色占比报警仅为 New Notebook 对话框的正常遮罩，已人工解释。不是只凭自动分类就称隐私画面已清除。报告 output/video-edit/video-validation.json，status=passed；output/video-edit/edit-manifest.json 包含原／成片时间映射、裁切与字幕，edit_demo.py 可重现剪辑；final-review-*.jpg 为半秒抽帧审阅表。
+- **工具与授权**：作者本轮明确允许对视频进行剪辑修改及必要权限，不等待其在线确认。Windows 原生 MediaComposition 读取需越过沙盒且集合投影失败，未完成原生渲染；随后按本轮新授权将 imageio-ffmpeg 0.8.2 安装在 output/video-tools，使用便携 FFmpeg 完成全程本地剪辑／校验。未改变系统设置，后续工具已就绪，不重问安装、不重做 IF／219 项产品验收。
+- **剩余交付**：作者醒后可直接看上述 MP4；按规则公开 YouTube 后再填入 Devpost。视频展示的是本机新版 UI，冻结 v0.1.0-preview 源码 ZIP／tag 仍未改，需要发布前同步新版源码及干净启动检查，避免视频与测试下载版本不一致。公网部署继续暂缓，不以这个视频完成状态冒称整个参赛提交已完成。
+
+## 本次真实结果视频分镜与录制准备（2026-12-04，进行中）
+
+**当前操作停点**：零调用回放已实际在专用 Edge 窗口 6226376 全屏打开，地址 **http://127.0.0.1:19762/**；录制副本目录以 output/real-result-recording-host.log 第一行为准。顶栏回放说明及底部英文字幕已通过实际窗口截图核对。使用已安装缓存运行时的 Python 后台启动才可被浏览器访问；此前 19761 的沙盒／用户 Python 入口连接超时，不继续用那两个页面。Windows SnippingTool.exe 已打开（窗口 24252214），已切到视频录制与“窗口”模式并点击新建。系统窗口选择层未暴露可控窗口，刷新窗口清单不再含主截图工具；没有视频文件、没有开始录制。按作者已提出的协助方式，请作者在选择层点选准备好的全屏 Otherworld Journal 窗口，停在“开始”前并回复，之后继续录制。不要误称已经成片或已上传；保留脚本／原真实库／零新增额度约束。必要时作者重新打开截图工具选择同一窗口即可。
+
+作者明确要求用 Windows 自带截图工具录视频，覆盖注册／登录、主要功能及五处联动，人工补正如实说明，新增模型调用为零；录屏工具打开／区域选择卡住可请作者帮忙。官方 rules 已重新核对：视频少于 3 分钟、实际设备运行画面、英文或英文翻译、YouTube 公开视频；不加入无权使用的第三方素材。选 Costume Contest，突出幽灵手账界面与世界线的功能关系，不承诺尚未完成的提交／发布。
+
+**目标成片 2:50（170 秒），保留 10 秒余量**。可分段录制后裁去操作等待，但必须保持回放／人工补正说明，不能剪成一次无纠错的现场生成。英文说明由录制副本底部字幕呈现，F8 下一句、F9 上一句；静音录制即可，最终需检查字幕清晰及各段实际时长。
+
+| 时间 | 必须展示的实际画面 | 英文字幕／解说要点 |
+|---|---|---|
+| 0:00–0:08 | 登录页、项目名 | One decision can ripple through characters, world rules, synopsis and story. |
+| 0:08–0:25 | Register → 空书架 → Sign out / Sign in 到虚构样例账号 | Local accounts have their own bookshelf. We use a fictional sample for the rest. |
+| 0:25–0:42 | 书架、人物／规则／梗概／正文、Chat 入口 | A haunted journal for connected stories. Chat explores; formal changes require review. |
+| 0:42–1:14 | 真实候选回放、来源／依赖、五处变化 | Replay of our captured real Gemini result. Left eye gold after rescue, memories intact. Nothing saved yet. |
+| 1:14–1:29 | 人物候选补回原资料画像阶段句 | Human review caught an omitted portrait-stage sentence; we restore it before approval. |
+| 1:29–1:49 | Apply selected changes、更新正文及前后节点 | Approve five connected changes. Earlier blue-eyed passage and node remain. |
+| 1:49–2:01 | History & Recovery → Undo | Undo restores all four modules and withdraws the new scene. |
+| 2:01–2:25 | Change a Decision 继承预览、IF 手动改梗概、切回原线、Compare IFs／借用待批 | Kiro implemented independent IFs, isolation, comparison and approval-controlled borrowing. |
+| 2:25–2:38 | Files／导入虚构文本、Export project ZIP（恢复入口可快速展示） | Keep original sources; export text or a complete project ZIP. Restore creates a separate notebook. |
+| 2:38–2:50 | 原 Kiro Spec 文件摘录与分工／真实用量 | Kiro: independent IF and boundaries. Codex: local workflows, UI, Gemini integration and validation. Two real generations; this recording adds zero. |
+
+录制辅助脚本 output/start-real-result-recording.py：只读打开真实会话 test.db 做本机独立 SQLite backup；仅在新 recording-replay-* 副本中把已撤销候选重新置为 pending、恢复原始模型人物候选，以便镜头实演人工补正；清除副本中的旧批次以让新历史准确表示本次回放操作。原库／usage／真实证据不改，禁止所有 AI／图片调用，独立 cookie 名避免端口间登录互相覆盖。顶栏持续 REAL GEMINI RESULT REPLAY / All model calls disabled；底部英文字幕。此为录制辅助，不是新模型验收、原 Kiro IDE 截图或公开产品界面。/recording-evidence 展示原 Spec 摘录、原文件 SHA-256 与真实分工，不伪装 IDE。当前尚未产生视频文件；本条完成后需补真实录制状态／输出路径／时长。
+
+## 真实 AI 五处联动已实测（2026-12-04，最新接续点）
+
+- 作者已在本机隐藏输入 Gemini 密钥并启动独立真实会话 output/live-session-20261204-032348-6cc848，端口 8765。可控 IAB／对应 Edge 页面仍在登录屏，未索取作者账号密码；Codex 通过正常界面创建专用本地虚构账号 linked_effect_test（仅该隔离库），建立 The Lantern Ferry。手工填人物／规则／梗概／正文，创建 Before the rescue 节点并关联 Mira／Origin World；刷新核对基线保存后才发真实请求。没有访问作者 data.db 或作品。
+- **真实结果**：一个界面 Generate proposal 请求，经系统原有一次自动纠错，共 **2 次 Gemini 生成、2 次 countTokens**。两次生成均已返回 usageMetadata：输入合计 **6,770**、候选输出 **2,743**、totalTokenCount 合计 **9,513**。5 次尝试预算尚余 **3**；本轮到此停止模型调用，不为了补截图／旧 IF 验收继续消耗。输出预留上限 7,200 与实际输出 2,743 分开，不将 countTokens 计数当实际生成扣量。
+- **五处联动候选真实出现**：Mira 人物档案区分救援前蓝眼／救援后左金右蓝；原 Origin World 规则改为不损失记忆、左眼金色，不重复新增规则；梗概包含新代价与 Rowan 误解；正文完整保留原段落后追加救援后续；新增 After the rescue 场景，关联人物与规则并依赖两项批准。正式写入前，四模块 DOM 值与已保存基线逐字相等。
+- **明确人工修订**：模型人物候选虽保留蓝眼早期状态，却省略了原资料的记忆／画像阶段说明。Codex 在可编辑候选中恢复完整原人物资料，再保留模型给出的救援后状态句；此步不调用模型，已告知作者。不把补正后的全文说成模型原始输出，报告保留 raw_proposal_fields 与 manual_profile_preservation 两者。此为真实审阅必要性，不宣称模型零遗漏。
+- **批准／保留／撤销实测通过**：一次 Apply selected changes 写入 5 项，历史显示 5 changes applied；四模块内容与新节点实际出现，刷新重进后四模块与批准值完全相同。原正文作为完整前缀保留，Before the rescue 的原文字、Before rescue 阶段及 Mira／Origin World 两个来源维持不变。随后 Undo changes 成功，四模块逐字恢复初始值，After the rescue 节点撤回，早期节点与来源仍在。未重做 IF，不调用图片或付费后端。页面最终停在恢复后的早期正文与 Undone 历史，测试库／真实候选／批次历史仍保留，不要误认为金眼改动当前仍处于已批准状态。
+- **证据本地保留**：上述会话目录的 ui-acceptance.json（passed_with_review_edit，8 项核对）、usage.json、proposal-before-approval.jpg、applied-linked-scene.jpg、five-change-batch.jpg、undo-restored-early-state.jpg，以及批准后早期／新节点、撤销后早期节点三个 DOM 文本。仅虚构作品，但含本次模型输出，继续留本地，不自动混入公开允许列表；不是原 Kiro IDE 证据。未改 Kiro Spec／metadata，不将 Codex UI 操作与测试写成 Kiro 工作。
+- **后续**：可使用本次真实生成结果与历史准备视频，补镜头须如实说明为同次结果回看，不能冒充新现场生成。不再沿用旧固定两项回复作为核心展示。软件本轮 219 项回归仍为此前记录，本轮新增为真实 UI 场景验收，不能混加成 227 个统一自动测试；公网部署继续暂缓。新版源码发布、实际视频录制／上传、Devpost 尚未完成，submission_ready=false。
+
+## 本地完整回归与真实 Gemini 入口（2026-12-04，最新接续点）
+
+- **作者最新决定**：公网部署／免费域名先保留，先把软件本身测好，避免现在引入部署联调。当前任务是用真实 Gemini 展示“牵一发而动全身”，不再用固定回复代替核心 AI。保持已有 IF 实现和原真实验收结果，不重复消耗模型额度做旧测试。
+- **本轮验证结果**：先在原本轮界面修改上统一跑过 210 项；增加限额入口后重新运行 python verify-project.py，**219 项全部通过**（server 43、journal 50、worldlines 33、provider 14、journeys 26、新限额测试 9、frontend 44），Python／JS 语法通过。output/validation.json 已更新。浏览器完整 IF／真实 Gemini 报告沿用原记录，本轮没有重跑或改写它们；新版视觉与分类的真实浏览器人工核对见下节报告，不能把自动化 219 项说成全是真实浏览器测试。新增真实模型请求为 0，真实联动演示仍待实际操作。
+- **Codex 已实现独立入口**：根 start-gemini-test.cmd → launch-gemini-test.py → live_session.SessionBudget。由作者在交互终端 getpass 隐藏输入密钥；无可隐藏的终端时拒绝继续，不回显密钥。不读取作者 data.db，使用新 output/live-session-时间-随机码/test.db；启动后空书架，注册新本地账号再建虚构手账。默认 http://127.0.0.1:8765/，若占用用 python launch-gemini-test.py --port 0。保持终端运行。原 19760 固定回复沙盒不是此真实入口。
+- **预算实装**：启动不做网络验证／不消耗生成请求；全部聊天、分类、结构化提案及原有格式／范围纠错共用全进程 5 次尝试（预检查失败亦计入，不因失败刷新预算）。每次先 Gemini countTokens，单次输入 ≤10K、累计 ≤50K；失败／超限不发送生成；聊天输出上限 600、结构化 3600，累计预留最多 15K，失败生成亦占预留。最多另有 5 次 countTokens 请求，与生成请求分开记录。并发串行计账，不切付费供应商／不生成图片。usage.json 仅保存数字、状态、实际 usageMetadata 可用字段；缺失用量标未知，不将 maxOutputTokens 或输入预检查当作实际扣量，不记录提示／回复／密钥／原始错误。关闭后密钥丢弃，测试作品仍在独立库中；不要往测试库保存私密作品。
+- **新增离线 9 项**覆盖启动零调用与未知用量、输入超限／无效计数拒绝生成、预检查失败及纠错占 5 次预算、失败生成仍计输出预留与 15K 总上限、用量字段过滤、并发 12 请求最多通过 5 次、countTokens 同源完整载荷／密钥只在 header、计数错误不泄密／不重试、截断回复仍记录已返回用量。入口 --help 及非交互终端拒绝亦已检查。所有新增测试使用本地替身，不能据此称新真实 Gemini 已连接。
+- **下一步实际操作**：作者双击 start-gemini-test.cmd，本机隐藏输入已确认 Free tier 项目的密钥，不发聊天；注册／登录、新建 The Lantern Ferry，手工填下方 English demo kit 四模块与 Before the rescue 节点（不消耗 AI）。先短聊一次，再用 Prepare changes from this discussion／Review Changes，选择整条当前世界线、允许人物／世界／梗概／正文及新节点的范围，使用下方金眼／保留记忆指令。审查真实返回的人物后续状态、渡船规则、梗概、后续正文、新场景是否互相一致；确认前原文不变、早期蓝眼文字与节点保留，批准后逐处检查，再撤销验证。目标 2 次主线请求；IF 内真实有边界变化可占第 3 次，只作为演示补充，不重跑旧 IF 验收。额外 2 次含自动纠错，预算不足就停止检查原因，不新开会话绕过预算。模型回复质量必须人工核对，不能预先保证五处都会生成。
+- **交付状态**：README／QUICKSTART／SOFTWARE 已同步本地测试说明；build-release.py 仅补入未来源码允许列表，未运行打包、未覆盖冻结 v0.1.0-preview ZIP／tag、未发布新版 UI。Kiro 原 Spec／metadata 与真实分工保留。真实 AI 录制、视频、新版本发布及 Devpost 仍待，submission_ready=false。
+
+## 公网体验可行性核对（2026-12-04，尚未部署／未选定平台）
+
+作者询问是否需免费域名让所有人直接访问。已复核官方规则 Testing §4：可提供网站、可运行 demo 或 test build，不强制购买独立域名；现有公开 ZIP 为 test build 入口，当前别人仍需下载本地运行，127.0.0.1 不是公开体验地址。建议补充可点开的公网体验入口；免费托管子域名足够，关键是 Python 后端运行、数据库持久保存和限额 AI 接入，不仅是域名。此为可行性答复，尚未创建托管账号、部署或启用付费／扩展权限。
+
+官方资料核对：GitHub Pages 只托管静态 HTML/CSS/JS，不能直接运行当前 Python／SQLite API；Render Free 可运行 Python，但闲置休眠、重启／重部署会丢本地 SQLite，免费 Postgres 30 天过期，不能在未解决持久化时承诺长期保存。PythonAnywhere 免费网页 1 worker、1 个月 expiry，当前自带 ThreadingHTTPServer 亦非直接原样 WSGI 部署；Hugging Face 当前 Docker／Gradio compute 需付费计划，不能沿用旧“Docker Spaces 全免费”的印象。平台未选定，不自动重构数据库。来源 https://kiroween.devpost.com/rules 、https://render.com/docs/free 、https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages 、https://help.pythonanywhere.com/pages/FreeAccountsFeatures/ 、https://huggingface.co/docs/hub/spaces-overview 。
+
+上线前明确公网体验数据的保留方式，使用独立干净库，不上传作者作品；Gemini 密钥留服务端密钥设置，每账号及全站调用限额／并发限制，不能全站共用未设限的免费额度。保留下载版本用于本地长期保存。新版界面／分类及真实 AI 核心录制继续保留为待交付事项，submission_ready=false。
+
+## 分类书架完善已实现（2026-12-04，当前接续点）
+
+- 作者接受分类数量、折叠、收纳管理操作的建议，Codex 已实现于 journal-workspace.js／index.html。每层显示总书本数，搜索时显示匹配数／总数并隐藏无匹配的类别；折叠按钮支持键盘和 aria-expanded／controls，状态按账号保存在本机，存储不可用时退回内存。搜索会临时展开匹配结果，清空搜索后恢复平时的折叠偏好。未分类亦可折叠。
+- 每类右侧 ⋯ 展开 Rename、Move up、Move down、Remove category；边界排序按钮禁用，菜单提示移除类别保留书本。改名会自动打开 Organize & restore 并聚焦输入，避免旧入口藏住编辑区；排序仍调用已有账号级分类接口，不变更手账内容或世界线。
+- 验证：JS 语法和完整前端 **44 项**通过（新增 3 项：账号隔离／存储失败、搜索与折叠偏好、分类名转义与管理状态），不冒称已统一跑过 210 项。真实浏览器在独立虚构 category_preview 账号验证 Enter 折叠、刷新记忆、搜索找回折叠作品、清空搜索恢复、改名保存、上下排序与 1／3／2 书本数不变。排序检查第一次读到保存前的旧画面，已改为等待对应行重排后再读，最终上下排序均通过。窄屏实际宽 354px、文档宽 341px、菜单右边界 294px，无横向溢出。报告 output/ui-review/category-checks.json。
+- 最新实际截图：12-category-collapse.jpg（未分类收起、Fantasy／Mystery 展开且显示数量）、13-category-search.jpg（匹配数／总数）、14-category-menu.jpg、15-mobile-category-menu.jpg。临时改名／排序已还原 Fantasy、Mystery；6 本虚构书保留。未访问作者库，模型调用 0。旧公开 ZIP／tag 未改，新 UI 与本轮分类交互尚待新版发布；真实 Gemini 联动录制主线及预算仍按下节要求推进，submission_ready=false。
+
+## 多分类书架实际预览（2026-12-04）
+
+作者询问多个类别后的界面。已核对 renderShelfBooks：每个自定义类别对应一层书架，层数按类别动态增加，同类书多时换行；顶部按类别筛选、标题／标签搜索，未分类保留；每本书一个主要分类，IF 仍在书内。当前可新建／改名／上移／移除类别及手动移动书本，移除类别不删书。独立临时虚构账号 category_preview 中放置未分类 1 本、Fantasy 3 本、Mystery 2 本，未改动作者数据和原 recording_demo 的录制素材；AI 调用为零。通过真实界面检查 All categories 与 Fantasy 筛选，实际截图 output/ui-review/10-multiple-categories.jpg 和 11-category-filter.jpg，已恢复 All categories 和 viewport。没有修改源码或重跑无关测试。后续设计建议（尚未实现／未作为作者确认要求）：类别名旁数量、类别折叠、管理动作收进菜单；保留书本为视觉主体，避免多个类别时每层堆管理按钮。
+
+## 全界面统一与真实 AI 演示纠正（2026-12-04，最新权威接续点）
+
+- **作者最新指示覆盖旧录制方案**：旧深色界面压抑，文字处白框过多；不只改书架，登录／注册、手账、AI 侧栏必须统一，并先展示真实运行效果。演示应覆盖注册／登录、空书架建书、角色／素材、真实 AI 的“一处决定牵动人物／规则／梗概／正文”、审阅批准／保留早期状态／撤销、IF／比较借用、导出恢复。固定回复不能作为最终视频的核心 AI 演示。作者已允许合理消耗 Gemini 免费额度并留纠错余量，覆盖旧“不新增任何真实调用”的录制限制；不重复旧验收，不自动付费，不在聊天索取密钥。
+- **已实现视觉修订（Codex）**：index.html 统一暖纸色／浅木色／梅紫强调色；登录和注册共享引导区、表单、选中态、可见焦点；书架用层次标题、主要新建入口、收起的 Organize & restore 降低控件密度，书籍移动／选择保留键盘和触屏可用性；移除重复手账导航显示，正文与 AI 侧栏在桌面分别滚动；聊天、Review／提案、世界线菜单、角色／世界编辑、导入对话框沿用同一配色；提案姓名／标题／阶段短字段高度缩短，批准区保持可见；聊天只显示一个“讨论转提案”入口。没有重做 Kiro IF。修改文件为 index.html、journal-workspace.js，test_frontend.cjs 仅同步搜索文案断言。
+- **实际复核**：已通过内置浏览器查看登录、注册、浅色书架、手账与 AI 审阅、角色编辑与聊天、固定夹具生成的待批提案。窄屏检查未发现文档横向溢出，桌面正文／侧栏分别滚动，聊天转提案可见按钮为 1。浏览器缩放下实际 CSS 检查宽度 1309／354px，不将设置的 viewport 数字冒称实际渲染宽度；检查后恢复 viewport。9 张实际 JPEG 保存于 output/ui-review/，报告 review.json。截图只用于视觉核对，保留 fixture 标识，不是新真实 Gemini 证据；未批准候选到作品。41 项前端回归及 JS 语法通过，不冒称重跑了 207 项统一回归。
+- **GitHub／源码版本**：公开 v0.1.0-preview 冻结 ZIP 不变，SHA-256 仍为 ab61a84859644ef5652451085e803175d37eda142f3cf929f76b187813383654。本轮新版 UI 尚未发布，后续应按新版本打包、干净启动验证并发布，不能覆盖旧包后沿用旧哈希。原 Kiro Spec／metadata 不改、真实分工不改；无私密作品或密钥发布。
+- **Gemini 额度已有截图**：作者截图显示 Default Gemini Project 为 Free tier，Gemini 3.5 Flash Lite 限额 RPM=15、输入 TPM=250K、RPD=500；页面时间范围 28 Days，左侧 2／6.38K／15 为该范围峰值，不能解释成今日剩余额度。保留现有模型，不切换到无配额／付费模型。官方限额说明 https://ai.google.dev/gemini-api/docs/rate-limits 及 token 说明 https://ai.google.dev/gemini-api/docs/tokens 已复核；使用前 countTokens 可测输入，生成后 usageMetadata 可记录实际用量，字符数／maxOutputTokens 不冒充实际消耗。密钥仍由作者本机隐藏输入，不从聊天获取。
+- **真实录制预算建议（待接入执行，尚未消耗）**：主线 3 次真实文字生成（短讨论、五处联动提案、IF 内有边界的进一步变化），全局额外保留 2 次用于格式／语义纠错，合计最多 5 次，程序纠错也计入，不连续自动重试。短讨论输出上限 600，其余每次最多 3600 输出 tokens，最坏总输出上限 15,000；输入先计数，每次目标不超过 10K tokens，超出时先在本地精简虚构材料。上限不是实际 token 用量，更不是消费保证；录制前检查当天项目状态。只用虚构素材，不生图／编辑图片、不回退付费供应商。真实回复保存后如需补镜头可明确标为同次真实结果回放，不能伪装成又一次现场请求。
+- **录屏状态**：此前下载 imageio-ffmpeg 的安装请求被作者拒绝，未安装；不得未经新授权重试下载。Windows 截图工具尚未录出文件，不能称已有视频。旧 output/start-recording-demo.py 及本机 19760 演示进程仍只是固定推理的视觉沙盒，不能用来完成真实 AI 成片。先确认本轮实际 UI，再准备带硬预算和实际 usage 记录的本机 Gemini 录制入口及完整分镜。下一步仍包括新版源码发布、真实 AI 录制／视频检查上传、Devpost 预检与提交，submission_ready=false。
+
+## 已恢复录屏准备（2026-12-04，当前接续点）
+
+作者已起床要求继续。Codex 已启动 `python -u output/start-recording-demo.py`，本轮临时地址 `http://127.0.0.1:10853`，专用虚构登录 recording_demo / fictional-demo-only；素材为 The Lantern Ferry，持续 fixture 标签可用。地址只在该进程存活时有效，重启后端口可能变化。未启动真实模型或访问作者数据库，未更改冻结 Release。接下来作者打开演示页、登录并录制浏览器窗口：先展示四模块→固定的规则／新场景提案与批准／撤销→Change a Decision／IF 编辑→Compare IFs 借用待批、原线不变→真实 Kiro Spec。初始素材已保存蓝眼正文，未预建 before-rescue 节点，因此应展示早期正文，不能解说为已存在的早期节点。目标视频 2:45，须少于三分钟；实际录制／上传 YouTube 和 Devpost 提交仍待完成，submission_ready=false。暂停点已被本条恢复指示覆盖。
+
+## 作者暂停点（2026-12-03，下次从这里继续）
+
+作者表示接下来的事情起床后再做，本轮到此暂停，不继续录屏、上传视频或提交。已完成：GitHub 公开仓库、v0.1.0-preview 源码 ZIP／验证报告发布及无认证访问检查，真实 Kiro Spec／元数据保留；README／PLAN 正式链接已同步公开。下次先启动本地 `output/start-recording-demo.cmd`，用隔离虚构素材按下方 2:45 英文脚本录制，随后检查并公开上传 YouTube，最后填写／预检 Devpost 并由作者完成最终提交。录屏入口已通过四项检查；不重做 IF、不重复真实模型验收、不消耗新模型额度，不上传私密作品或密钥。`submission_ready=false`。官方截止仍为 2026-12-04 纽约时间 17:00。此次只是记录暂停点，没有设置提醒或自动任务；这条本地暂停记录无需另行发布到 GitHub。
+
 ## 公开仓库及下载已完成（2026-12-03，最新状态）
 
 - 已按作者授权创建公开仓库 [EMMoQi/otherworld-journal](https://github.com/EMMoQi/otherworld-journal)，发布 [v0.1.0-preview](https://github.com/EMMoQi/otherworld-journal/releases/tag/v0.1.0-preview)。[源码 ZIP 直链](https://github.com/EMMoQi/otherworld-journal/releases/download/v0.1.0-preview/otherworld-journal-local-preview.zip)可直接用于测试版本入口；本地运行，不冒充网页部署。
@@ -80,9 +186,13 @@ An original character rarely lives on one page. A new decision can affect their 
 
 **What it does**
 
-Otherworld Journal brings characters, worldbuilding, synopsis and story into a dark bookshelf and paper-like journal interface. Writers can return to a character's linked scenes and materials, discuss ideas, and explicitly turn a discussion into proposed edits. Review shows sources, before/after text, dependencies and questions. Only approved changes become saved writing; history supports protected undo.
+Otherworld Journal brings characters, worldbuilding, synopsis and story into a warm, haunted bookshelf and paper-like journal interface. The coordinated paper, light wood and plum palette extends to registration, sign-in, the editor and the AI sidebar; category rows support counts, collapse and organization controls. Writers can return to a character's linked scenes and materials, discuss ideas, and explicitly turn a discussion into proposed edits. Review shows sources, before/after text, dependencies and questions. Only approved changes become saved writing; history supports protected undo.
 
 Independent IF worldlines let an author explore a different world or decision. Creation includes an inheritance preview. Writing, conversation, proposals and materials are scoped to the selected line. Compare IFs reads two author-selected lines; borrowing creates a proposal in the target while leaving the source unchanged. Full project export and restore preserve multiple lines.
+
+**Real AI demonstration and human review**
+
+The 2:56.3 video shows actual application footage replaying a captured Gemini result, not a fresh live generation. In our fictional Lantern Ferry story, changing the rescue price to a golden left eye while keeping memories produced five linked candidates: character profile, existing world rule, synopsis, appended story and a new linked scene. The initial response omitted original profile sentences; a human restored them in the editable candidate before approval. The video discloses this correction. We then demonstrate approval, preserved early blue-eyed text and its source-linked node, and undo. Two real generations including one correction reported 9,513 total tokens; recording and editing added zero model calls. This is one bounded example, not a guarantee that a model finds every consequence.
 
 **How we built it**
 

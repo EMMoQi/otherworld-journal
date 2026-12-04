@@ -355,7 +355,7 @@ test('competition UI source has no hardcoded Chinese copy', () => {
 
 test('journal renders English shelf, review, history, images, and node editor', () => {
   const a = journalApp();
-  assert.match(a.run('shelfToolbar.innerHTML'), /Search titles or tags/);
+  assert.match(a.run('shelfToolbar.innerHTML'), /Find a story/);
   assert.match(a.run('side.innerHTML'), /Review Changes/);
   assert.equal(a.run('nodeTab.textContent'), 'Nodes & Sources');
   a.document.getElementById('shelf-filter').value = 'all';
@@ -373,6 +373,49 @@ test('journal renders English shelf, review, history, images, and node editor', 
   assert.match(images.children[0].textContent, /Gemini text mode/);
   a.run(`renderNodes(); editNode(null);`);
   assert.match(a.document.getElementById('journal-node-editor').innerHTML, /Linked sources/);
+});
+
+test('shelf collapse preferences stay with their account and tolerate unavailable storage', () => {
+  const a=journalApp(),saved=new Map();
+  a.context.localStorage={getItem:key=>saved.get(key)||null,setItem:(key,value)=>saved.set(key,value)};
+  a.run(`currentUser={username:'alice'};shelfData={categories:[],books:[]};document.getElementById('shelf-filter').value='all';toggleShelfCategory('none');`);
+  assert.deepEqual(JSON.parse(saved.get('journal-shelf-collapsed-alice')),['none']);
+  assert.equal(a.run(`currentUser={username:'bob'};shelfCollapseState().has('none')`),false);
+  assert.equal(a.run(`currentUser={username:'alice'};shelfCollapseState().has('none')`),true);
+  a.context.localStorage={getItem(){throw new Error('blocked');},setItem(){throw new Error('blocked');}};
+  assert.doesNotThrow(()=>a.run(`currentUser={username:'guest'};toggleShelfCategory('none');`));
+  assert.equal(a.run(`shelfCollapseState().has('none')`),true);
+});
+
+test('search reveals matches inside collapsed categories without losing the saved preference', () => {
+  const a=journalApp();
+  a.run(`currentUser={username:'reader'};document.getElementById('shelf-filter').value='all';
+    shelfData={categories:[{id:'cat1',name:'Fantasy'}],books:[{id:'a',title:'Lantern Ferry',category_id:'cat1',tags:[],updated_at:'2026-12-04'},{id:'b',title:'Glass Orchard',category_id:'cat1',tags:[],updated_at:'2026-12-04'}]};
+    shelfCollapseState().add('cat1');renderShelfBooks();`);
+  let row=a.document.querySelector('.bookcase').children.at(-1);
+  assert.match(row.innerHTML,/id="shelf-books-cat1" hidden/);
+  a.document.getElementById('shelf-search').value='Lantern';
+  a.run(`renderShelfBooks();`);
+  row=a.document.querySelector('.bookcase').children.at(-1);
+  assert.match(row.innerHTML,/1 of 2 notebooks match/);
+  assert.match(row.innerHTML,/aria-expanded="true"/);
+  a.run(`toggleShelfCategory('cat1');`);
+  assert.equal(a.run(`shelfCollapseState().has('cat1')`),true,'search does not overwrite normal collapse preferences');
+  a.document.getElementById('shelf-search').value='missing title';
+  a.run(`renderShelfBooks();`);
+  assert.equal(a.document.querySelector('.bookcase').children.at(-1).textContent,'No stories found. Try another title or tag.');
+});
+
+test('category headers escape names and keep destructive actions inside a labeled management disclosure', () => {
+  const a=journalApp();
+  a.run(`document.getElementById('shelf-filter').value='all';shelfData={categories:[{id:'cat1',name:'<Fantasy & tales>'}],books:[]};renderShelfBooks();`);
+  const html=a.document.querySelector('.bookcase').children.at(-1).innerHTML;
+  assert.match(html,/Manage &lt;Fantasy &amp; tales&gt;/);
+  assert.match(html,/<details class="shelf-category-menu">/);
+  assert.match(html,/data-category-up="cat1" disabled/);
+  assert.match(html,/data-category-down="cat1" disabled/);
+  assert.match(html,/Removing a category keeps its notebooks/);
+  assert.doesNotMatch(html,/<Fantasy & tales>/);
 });
 
 test('English journal UI preserves user-authored Chinese source text', () => {

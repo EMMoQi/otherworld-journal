@@ -22,6 +22,9 @@ let discussionHandoff = false;
 let focusedJourney = null;
 const assetDrafts = new Map();
 const shelfSelectedIds = new Set();
+const shelfCollapsedByOwner = new Map();
+let shelfCollapseQuery = '';
+let shelfSearchCollapsed = new Set();
 const $j = id => document.getElementById(id);
 
 function withWorldline(path, body) {
@@ -156,7 +159,7 @@ journalPolish.textContent = `
 document.head.appendChild(journalPolish);
 const shelfToolbar = document.createElement('div');
 shelfToolbar.className = 'journal-shelf-toolbar';
-shelfToolbar.innerHTML = `<div class="journal-tools"><input id="shelf-search" aria-label="Search notebooks" placeholder="Search titles or tags"><select id="shelf-filter" aria-label="Filter category"></select><button id="shelf-suggest">Suggest categories</button><button id="shelf-undo">Undo organization</button><button id="shelf-restore">Restore project</button><input id="project-restore" type="file" accept=".zip" hidden></div><div class="journal-tools"><input id="category-name" placeholder="New category name" aria-label="New category name"><button id="category-add">Add category</button><label><input id="shelf-include-manual" type="checkbox">Include manually organized books</label></div><div id="shelf-plan" class="journal-shelf-preview"></div>`;
+shelfToolbar.innerHTML = `<header class="shelf-intro"><div><p class="shelf-eyebrow">A place for every possibility</p><h1>Your story cabinet</h1><p>Keep your characters close. See where one small change takes them.</p></div><button class="shelf-create" type="button" onclick="openNewNbModal()">＋ Start a new notebook</button></header><div class="journal-tools shelf-find"><span class="shelf-search-mark" aria-hidden="true">⌕</span><input id="shelf-search" aria-label="Search notebooks" placeholder="Find a story…"><select id="shelf-filter" aria-label="Filter category"></select><details class="shelf-organize"><summary>Organize & restore</summary><div class="shelf-organize-content"><p>Arrange your cabinet</p><div class="journal-tools"><input id="category-name" placeholder="New category name" aria-label="New category name"><button id="category-add">Add category</button></div><label><input id="shelf-include-manual" type="checkbox">Include manually organized books</label><div class="journal-tools"><button id="shelf-suggest">Suggest categories</button><button id="shelf-undo">Undo organization</button><button id="shelf-restore">Restore project</button></div></div></details><input id="project-restore" type="file" accept=".zip" hidden></div><div id="shelf-plan" class="journal-shelf-preview"></div>`;
 document.querySelector('.bookcase-wrap').prepend(shelfToolbar);
 const nodePanel = document.createElement('div');
 nodePanel.id = 'panel-journal'; nodePanel.className = 'panel';
@@ -796,16 +799,46 @@ loadShelf = async function(){
     renderShelfBooks();
   }catch(error){$j('shelf-plan').textContent=error.message;}
 };
+function shelfCollapseState(query=''){
+  const owner=currentUser?.username||'local';
+  if(query){
+    const searchKey=owner+'\n'+query;
+    if(shelfCollapseQuery!==searchKey){shelfCollapseQuery=searchKey;shelfSearchCollapsed=new Set();}
+    return shelfSearchCollapsed;
+  }
+  shelfCollapseQuery='';
+  if(!shelfCollapsedByOwner.has(owner)){
+    let saved=[];
+    try{const value=JSON.parse(localStorage.getItem('journal-shelf-collapsed-'+owner)||'[]');if(Array.isArray(value))saved=value.filter(v=>typeof v==='string');}catch(_error){}
+    shelfCollapsedByOwner.set(owner,new Set(saved));
+  }
+  return shelfCollapsedByOwner.get(owner);
+}
+function toggleShelfCategory(key){
+  const query=$j('shelf-search').value.trim().toLowerCase(),collapsed=shelfCollapseState(query);
+  if(collapsed.has(key))collapsed.delete(key);else collapsed.add(key);
+  if(!query){try{localStorage.setItem('journal-shelf-collapsed-'+(currentUser?.username||'local'),JSON.stringify([...collapsed]));}catch(_error){}}
+  renderShelfBooks();
+  Array.from(document.querySelectorAll('[data-category-toggle]')).find(el=>el.dataset.categoryToggle===key)?.focus();
+}
 function renderShelfBooks(){
   if(!shelfData)return;
   const query=$j('shelf-search').value.trim().toLowerCase(),filter=$j('shelf-filter').value;
-  const categories=[{id:null,name:'Uncategorized'},...shelfData.categories];
+  const categories=[{id:null,name:'Uncategorized'},...shelfData.categories],collapsed=shelfCollapseState(query);
   const bookcase=document.querySelector('.bookcase');bookcase.innerHTML='<div class="bookcase-back" aria-hidden="true"></div>';
+  let visibleCategories=0;
   for(const category of categories){
     if(filter!=='all'&&filter!==(category.id||'none'))continue;
-    const books=shelfData.books.filter(b=>(b.category_id||null)===category.id&&(b.title+' '+b.tags.join(' ')).toLowerCase().includes(query));
+    const allBooks=shelfData.books.filter(b=>(b.category_id||null)===category.id);
+    const books=allBooks.filter(b=>(b.title+' '+b.tags.join(' ')).toLowerCase().includes(query));
+    if(query&&!books.length)continue;
+    visibleCategories++;
+    const key=category.id||'none',isCollapsed=collapsed.has(key),panelId='shelf-books-'+key;
+    const categoryIndex=shelfData.categories.findIndex(c=>c.id===category.id);
+    const count=query?`${books.length} / ${allBooks.length}`:String(allBooks.length);
+    const countLabel=query?`${books.length} of ${allBooks.length} notebooks match`:`${allBooks.length} notebook${allBooks.length===1?'':'s'}`;
     const row=document.createElement('section');row.className='shelf-row';
-    row.innerHTML=`<div class="shelf-category-label"><strong>${esc(category.name)}</strong>${category.id?`<button data-category-edit="${category.id}">Rename</button><button data-category-up="${category.id}">↑</button><button data-category-remove="${category.id}">Remove category</button>`:''}</div><div class="shelf-plank"><div class="books-row" role="list"></div></div>`;
+    row.innerHTML=`<div class="shelf-category-label"><button type="button" class="shelf-category-toggle" data-category-toggle="${esc(key)}" aria-expanded="${!isCollapsed}" aria-controls="${esc(panelId)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(category.name)}"><span class="shelf-category-chevron" aria-hidden="true">${isCollapsed?'›':'⌄'}</span><strong>${esc(category.name)}</strong><span class="shelf-category-count" aria-label="${esc(countLabel)}">${count}</span></button>${category.id?`<details class="shelf-category-menu"><summary aria-label="Manage ${esc(category.name)}" title="Manage category">⋯</summary><div class="shelf-category-menu-items" role="group" aria-label="Category actions"><button type="button" data-category-edit="${esc(category.id)}">Rename</button><button type="button" data-category-up="${esc(category.id)}" ${categoryIndex===0?'disabled':''}>Move up</button><button type="button" data-category-down="${esc(category.id)}" ${categoryIndex===shelfData.categories.length-1?'disabled':''}>Move down</button><button type="button" data-category-remove="${esc(category.id)}">Remove category</button><small>Removing a category keeps its notebooks.</small></div></details>`:''}</div><div class="shelf-plank" id="${esc(panelId)}" ${isCollapsed?'hidden':''}><div class="books-row" role="list" aria-label="${esc(category.name)} notebooks"></div></div>`;
     const list=row.querySelector('.books-row');
     books.forEach((book,index)=>{
       const card=document.createElement('div');card.className='book-card';card.setAttribute('role','listitem');card.setAttribute('aria-label',book.title);
@@ -813,9 +846,10 @@ function renderShelfBooks(){
       card.innerHTML=`<input type="checkbox" class="book-select" data-book-select="${book.id}" ${shelfSelectedIds.has(book.id)?'checked':''} aria-label="Select ${esc(book.title)}"><div class="book-spine-strip" style="background:${spine}"><span class="spine-title">${esc(book.title)}</span></div><div class="book-cover" style="background:linear-gradient(160deg,${color},${spine})">${book.cover_id?`<img src="/api/notebooks/${book.id}/journal/images/${book.cover_id}" alt="Cover">`:''}<div class="book-cover-title">${esc(book.title)}</div><div class="book-cover-date">${esc(book.updated_at.slice(0,10))}</div></div><select data-book-move="${book.id}" aria-label="Move ${esc(book.title)}">${categories.map(c=>`<option value="${c.id||''}" ${c.id===(book.category_id||null)?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
       card.onclick=event=>{if(!event.target.closest('input,select,option'))openNb(book.id);};list.appendChild(card);
     });
-    if(!books.length){const empty=document.createElement('span');empty.className='shelf-empty-hint';empty.textContent='—';list.appendChild(empty);}
+    if(!books.length){const empty=document.createElement('span');empty.className='shelf-empty-hint';empty.textContent='A little space for your next story.';list.appendChild(empty);}
     bookcase.appendChild(row);
   }
+  if(!visibleCategories){const empty=document.createElement('p');empty.className='shelf-search-empty';empty.textContent='No stories found. Try another title or tag.';bookcase.appendChild(empty);}
 }
 $j('shelf-search').oninput=renderShelfBooks;$j('shelf-filter').onchange=renderShelfBooks;
 $j('category-add').onclick=()=>guarded(async()=>{await japi('/api/journal/shelf/category',{name:$j('category-name').value});$j('category-name').value='';await loadShelf();});
@@ -824,9 +858,10 @@ document.querySelector('.bookcase').addEventListener('change',event=>{if(event.t
 });});
 document.querySelector('.bookcase').addEventListener('click',event=>guarded(async()=>{
   const b=event.target.closest('button');if(!b)return;
-  if(b.dataset.categoryEdit){const category=shelfData.categories.find(c=>c.id===b.dataset.categoryEdit);$j('category-name').value=category.name;$j('category-add').textContent='Save category name';$j('category-add').onclick=()=>guarded(async()=>{await japi('/api/journal/shelf/category',{id:category.id,name:$j('category-name').value,position:category.position});location.reload();});}
+  if(b.dataset.categoryToggle){toggleShelfCategory(b.dataset.categoryToggle);return;}
+  if(b.dataset.categoryEdit){const category=shelfData.categories.find(c=>c.id===b.dataset.categoryEdit);b.closest('details')?.removeAttribute('open');const organize=document.querySelector('.shelf-organize');if(organize)organize.open=true;$j('category-name').value=category.name;$j('category-name').focus();$j('category-add').textContent='Save category name';$j('category-add').onclick=()=>guarded(async()=>{await japi('/api/journal/shelf/category',{id:category.id,name:$j('category-name').value,position:category.position});location.reload();});}
   if(b.dataset.categoryRemove){await japi('/api/journal/shelf/category',{id:b.dataset.categoryRemove,remove:true});await loadShelf();}
-  if(b.dataset.categoryUp){const index=shelfData.categories.findIndex(c=>c.id===b.dataset.categoryUp);if(index>0){const cats=[...shelfData.categories];[cats[index-1],cats[index]]=[cats[index],cats[index-1]];for(let i=0;i<cats.length;i++)await japi('/api/journal/shelf/category',{id:cats[i].id,name:cats[i].name,position:i});await loadShelf();}}
+  if(b.dataset.categoryUp||b.dataset.categoryDown){const index=shelfData.categories.findIndex(c=>c.id===(b.dataset.categoryUp||b.dataset.categoryDown)),target=index+(b.dataset.categoryUp?-1:1);if(index>=0&&target>=0&&target<shelfData.categories.length){const cats=[...shelfData.categories];[cats[target],cats[index]]=[cats[index],cats[target]];for(let i=0;i<cats.length;i++)await japi('/api/journal/shelf/category',{id:cats[i].id,name:cats[i].name,position:i});await loadShelf();}}
 }));
 $j('shelf-suggest').onclick=()=>guarded(async()=>{
   const selected=Array.from(shelfSelectedIds).filter(id=>shelfData.books.some(b=>b.id===id));

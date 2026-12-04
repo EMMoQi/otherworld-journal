@@ -1,4 +1,5 @@
 """Check the built ZIP in a fresh directory, without AI or author data."""
+import argparse
 import hashlib
 import http.cookiejar
 import json
@@ -18,8 +19,12 @@ ROOT = Path(__file__).resolve().parent
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--archive', default='output/otherworld-journal-local-preview.zip')
+    parser.add_argument('--report', default='output/release-validation.json')
+    args = parser.parse_args()
     checks = {}
-    source = ROOT / 'output/otherworld-journal-local-preview.zip'
+    source = ROOT / args.archive
     with tempfile.TemporaryDirectory(prefix='otherworld-release-') as folder:
         extracted = Path(folder)
         with zipfile.ZipFile(source) as archive:
@@ -91,7 +96,7 @@ def main():
               'additional_provider_calls': 0, 'author_database_accessed': False,
               'limits': 'HTTP startup/restart check, not new browser or live-model acceptance. Pattern scan is not a guarantee of absence of all private information.',
               'submission_ready': False}
-    (ROOT / 'output/release-validation.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+    (ROOT / args.report).write_text(json.dumps(report, indent=2), encoding='utf-8')
     print(json.dumps(report, indent=2))
     if not all(checks.values()):
         raise SystemExit(1)

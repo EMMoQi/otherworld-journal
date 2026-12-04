@@ -35,8 +35,8 @@ def request_error_hint(error):
     return None
 
 
-def chat(model, key, system_prompt, user_message, timeout=60, history=None,
-         max_tokens=1800, structured=False):
+def _payload(model, key, system_prompt, user_message, history=None,
+             max_tokens=1800, structured=False):
     if not key:
         raise RuntimeError('Gemini is not configured. Start with start-with-gemini.cmd.')
     if not re.fullmatch(r'[A-Za-z0-9._-]+', model):
@@ -50,8 +50,35 @@ def chat(model, key, system_prompt, user_message, timeout=60, history=None,
     config = {'maxOutputTokens': max_tokens, 'temperature': 0.7}
     if structured:
         config['responseMimeType'] = 'application/json'
-    payload = {'systemInstruction': {'parts': [{'text': system_prompt}]},
-               'contents': contents, 'generationConfig': config}
+    return {'systemInstruction': {'parts': [{'text': system_prompt}]},
+            'contents': contents, 'generationConfig': config}
+
+
+def count_tokens(model, key, system_prompt, user_message, timeout=30, history=None,
+                 max_tokens=1800, structured=False):
+    payload = _payload(model, key, system_prompt, user_message, history, max_tokens, structured)
+    request = urllib.request.Request(
+        f'https://generativelanguage.googleapis.com/v1beta/models/{model}:countTokens',
+        data=json.dumps({'generateContentRequest': {'model': 'models/' + model, **payload}}).encode('utf-8'),
+        headers={'Content-Type': 'application/json', 'x-goog-api-key': key}, method='POST')
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            result = json.loads(response.read().decode('utf-8'))
+    except urllib.error.HTTPError as error:
+        status = error.code
+        error.close()
+        raise RuntimeError(f'Gemini token preflight failed (HTTP {status}); generation was not sent. Check the project or try again deliberately.') from None
+    except (urllib.error.URLError, OSError, TimeoutError, ValueError, UnicodeError):
+        raise RuntimeError('Gemini token preflight failed; generation was not sent. Check the connection before trying again.') from None
+    count = result.get('totalTokens') if isinstance(result, dict) else None
+    if type(count) is not int or count < 0:
+        raise RuntimeError('Gemini token preflight returned no valid input count; generation was not sent.')
+    return count
+
+
+def chat(model, key, system_prompt, user_message, timeout=60, history=None,
+         max_tokens=1800, structured=False, usage_callback=None):
+    payload = _payload(model, key, system_prompt, user_message, history, max_tokens, structured)
     request = urllib.request.Request(
         f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
         data=json.dumps(payload).encode('utf-8'),
@@ -86,6 +113,13 @@ def chat(model, key, system_prompt, user_message, timeout=60, history=None,
         raise RuntimeError('Cannot reach Gemini or the request timed out. Check your connection and retry.') from None
     except (ValueError, UnicodeError):
         raise RuntimeError('Gemini returned an invalid response. Retry later.') from None
+    if usage_callback is not None:
+        raw = result.get('usageMetadata') if isinstance(result, dict) else None
+        allowed = ('promptTokenCount', 'candidatesTokenCount', 'totalTokenCount',
+                   'thoughtsTokenCount', 'cachedContentTokenCount', 'toolUsePromptTokenCount')
+        usage = {name: raw[name] for name in allowed
+                 if isinstance(raw, dict) and type(raw.get(name)) is int and raw[name] >= 0}
+        usage_callback(usage or None)
     try:
         candidate = result['candidates'][0]
         if candidate.get('finishReason') not in (None, 'STOP'):
