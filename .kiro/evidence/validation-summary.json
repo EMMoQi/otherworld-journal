@@ -14,12 +14,12 @@
   "reports": [
     {
       "local_original": "output/validation.json",
-      "sha256": "4ff1efa1e076c47c1949356af92a4e72cd0a39abec29bf90edc089030cb7ad90",
-      "status": null,
+      "sha256": "5271d53dd688d6c829ee175563f2908bfed1776d76386ad467aea38c775321b0",
+      "status": "passed",
       "acceptance_status": null,
-      "checked_at": "2026-12-03T09:46:05.498039+00:00",
+      "checked_at": "2026-12-04T08:18:23.450940+00:00",
       "run_id": null,
-      "test_count": 207,
+      "test_count": 219,
       "inference": null,
       "source_sha256": null,
       "additional_provider_calls": null
